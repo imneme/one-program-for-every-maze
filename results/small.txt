@@ -1,0 +1,4 @@
+mazes 2: 4 shapes, 28 cells; home 28, unresolved 0, impossible 0; longest shortest program 6 (WWSSEE); 0 s
+mazes 3: 192 shapes, 3264 cells; home 3264, unresolved 0, impossible 0; longest shortest program 25 (EENNWWWWSESSSNNEEEESSEEEE); 13 s
+bare 2: 7 shapes, 18 cells; home 18, unresolved 0, impossible 0; longest shortest program 2 (ES); 0 s
+bare 3: 101 shapes, 578 cells; home 578, unresolved 0, impossible 0; longest shortest program 6 (NNEESS); 0 s

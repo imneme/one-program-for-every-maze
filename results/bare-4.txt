@@ -1,0 +1,1 @@
+bare 4: 5293 shapes, 54425 cells; home 54425, unresolved 0, impossible 0; longest shortest program 14 (NWNNEEEWSESSES); 2529 s

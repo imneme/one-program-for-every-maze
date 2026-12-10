@@ -1,0 +1,3 @@
+the cloud of NNWWWWSSSSEEEE: 33 mazes at (2, 4), 16 mazes at (4, 0), 22 mazes at (4, 2), 121 mazes at (4, 4)
+SSNWWSNNEEEESWWSSEE sends it home, with 7 letters from N and W
+clouds reachable with at most 6 letters from N and W: 2,149,964 (looked at 2,153,226); NONE of them is all-home: the lemma is false.

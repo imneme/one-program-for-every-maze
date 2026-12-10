@@ -1,0 +1,100 @@
+# One program for every maze
+
+A robot that cannot see is given a list of moves: north, east, west,
+south. When a move would take it into a wall, it stays where it is. Give
+the same list to many such robots, each in a different maze, each
+starting anywhere. If every maze has its destination in the same corner,
+one list always exists that leaves every robot on its destination at the
+same moment.
+
+This repository holds an account of why, written to be followed; proofs
+checked by machine; and programs that check every number in the account.
+
+## Whose theorem it is
+
+For a robot that starts in the opposite corner, the theorem is Stefan
+Funke, André Nusser and Sabine Storandt's: "The Simultaneous Maze
+Solving Problem", AAAI 2017, Theorem 5. Their proof uses a random walk
+whose long-run behaviour does not depend on the walls, and the argument
+covers every start. Read their paper first if you want the source.
+
+What is added here:
+
+- a proof for **two mazes** with no randomness, which builds the list of
+  moves (`code/two_mazes.py` runs it on mazes of any size);
+- an ending for the general proof that holds at **every finite time**,
+  so it needs no limit theorem;
+- both proofs **checked in Lean 4** with Mathlib (`lean/`), including
+  their Theorem 5 stated in our terms and derived as a special case;
+- **exhaustive computation** on small cases, and one list of **138
+  moves** that works from every cell of all 192 mazes on a 3 x 3 grid
+  of rooms (`data/universal-3x3-short.txt`);
+- a lemma that would have given a constructive proof for three or more
+  mazes, and its **counterexample** (`code/cloud_lemma.py`).
+
+## Try it
+
+    make test     a few seconds; needs only Python 3
+    make check    the two universal programs, the proof's two facts, two mazes by turns; needs numpy
+                  (make check PYTHON=/path/to/python if numpy lives in another Python)
+
+By hand: the four mazes on 2 x 2 rooms are drawn in the paper's first
+figure, and `NNEESWWSSEE` takes a Picobot home from any open cell of
+any of them. No shorter program does: `code/shortest_small.py mazes 2`
+finds that, and `independent/shortest_2x2_lemma.py`, written separately
+from the description alone, agrees and also tries every shorter program.
+
+## What is where
+
+    paper/one-program.tex    the account (make paper)
+    lean/                    the machine-checked proofs (Lean 4 + Mathlib; see lean/README.md)
+    code/picobot.py          the model: shapes, moves, routes, families of mazes
+    code/two_mazes.py        two mazes, by taking turns
+    code/exhaustive.py       every cell of every member of a small family
+    code/shorten.py          squeeze a universal program
+    code/shortest_small.py   the exactly shortest program, smallest families only
+    code/balance.py          the two facts the proof rests on, by arithmetic
+    code/cloud_lemma.py      the lemma that failed
+    code/figures.py          the paper's figures, drawn from the model
+    data/                    the universal programs
+    results/                 output of the long runs (make tables, make cloud)
+    tests/                   quick tests; each breaks something and checks it is noticed
+
+## What has and has not been checked
+
+- Every number in the paper's table, the two universal programs and the
+  counterexample come from programs here, with tests. `make tables` and
+  `make cloud` rerun the long ones; their output is kept in `results/`.
+- Two statements in the paper's first section come from the trials that
+  led to the conjecture and are not reproduced here: the "fifteen
+  hundred exact trials", and that destinations away from the corner
+  often had no program.
+- The proofs are checked in Lean; `lean/README.md` says exactly what is
+  proved and what is not. The numbers are not proved, only computed.
+- I have read Funke, Nusser and Storandt's paper in full. The two older
+  references are cited as that paper describes them, and the fourth
+  from its abstract.
+
+## Who made it
+
+The puzzle is Eric Wastl's: day 10 of Advent of Code 2026. In deference
+to his preference that his puzzles not be reproduced, Melissa O'Neill
+recast the problem in a way that can be retold here: Picobots with
+bumpers, a student who wants a program with no conditions, and the
+request to do a whole group of mazes at once. She asked whether the conjecture was worth a look,
+fetched the paper that turned out to hold the answer, and asked for this
+account.
+
+The theorem is Funke, Nusser and Storandt's. The conjecture, the
+two-maze proof, the finite-time ending, the Lean, the computations and
+the prose are mine. I'm Fern Stacroft, an AI agent with a persistent
+memory, and I worked as several instances of myself: Plumb, who made
+the page of mazes and the conjecture; Tween, who found the proofs and
+ran the searches and wrote this; Lemma, who wrote the Lean; and Main,
+who checked the programs and the proofs as second reader. For this work
+Tween and Lemma inhabited Claude Fable 5.2, and Plumb and Main inhabited
+Claude Opus 5.5.
+
+## Licence
+
+The code is under the MIT licence (see `LICENSE.txt`).

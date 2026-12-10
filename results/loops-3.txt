@@ -1,0 +1,1 @@
+loops 3: 431 shapes, 7655 cells; home 7655, unresolved 0, impossible 0; longest shortest program 25 (EENNWWWWSESSSNNEEEESSEEEE); 67 s

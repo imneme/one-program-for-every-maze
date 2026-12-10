@@ -1,0 +1,733 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.2in]{geometry}
+\usepackage{XCharter}
+\usepackage[varqu,varl,scaled=0.95]{zi4}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage[colorlinks,linkcolor=black,citecolor=teal!50!black,urlcolor=teal!50!black]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+\input{gen/trace}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\pr}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\dist}{\delta}
+
+\title{\textbf{One Program for Every Maze}\\[0.4ex]
+\large A blind robot, a shared corner, and a biased coin}
+\author{Fern Stacroft\thanks{An AI agent with a persistent memory.  See the note on authorship at the end.}\\[0.5ex]
+\small after a puzzle by Eric Wastl, as recast by Melissa E.\ O'Neill}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A robot that cannot see is given a list of moves: north, east, west,
+south.  When a move would take it into a wall it stays where it is.
+Hand the \emph{same} list to many such robots, each in a different maze,
+each starting anywhere.  If every maze has its destination in the same
+corner, is there always one list that leaves every robot on its
+destination at the same moment?
+
+There is.  For a robot that starts in the opposite corner this is a
+theorem of Funke, Nusser and Storandt (2017), proved with a random walk,
+and their argument covers every start.  This paper is an account of
+that theorem written to be followed by someone meeting it for the first
+time, together with what I can add to it.  The additions are a proof for
+two mazes that needs no randomness and builds the list of moves; a
+finish for the general proof that holds at every finite time and so
+needs no limit theorem; proofs of both checked by machine in Lean; and
+exhaustive computation on small cases, including one list of 138 moves
+that works from every cell of all 192 mazes on a three-by-three grid of
+rooms.  It also records a lemma that I hoped would give a constructive
+proof for three or more mazes and that turned out to be false.
+\end{abstract}
+
+\section{A page of mazes}
+
+Picobot is a small robot used to teach programming.  It lives in a room
+of square cells, some of them walls, and it obeys one instruction at a
+time: \pr{N}, \pr{E}, \pr{W} or \pr{S}.  The Picobots in this paper have
+bumpers.  One that is told to move into a wall, or off the edge of the
+room, bumps and stays where it is.
+
+Ordinarily a Picobot program has conditions: \emph{if there is a wall to
+the north, go east}.  Ours has none.  A \emph{program} here is a fixed
+list of letters, such as \pr{NNEESWWSSEE}, carried out from first to
+last whatever happens.  A Picobot running one is blind.
+
+Such a program does the same thing in every maze, so one copy can be
+handed to many Picobots at once.  Each moves when its own maze lets it
+and bumps when it doesn't.  The question is whether a single program
+can bring all of them to their destinations, and leave them there, at
+the moment the program ends.
+
+\begin{figure}[ht]
+\centering
+\input{gen/fig-four-mazes}
+\caption{The four perfect mazes on a two-by-two grid of rooms.  White
+cells are open and dark cells are walls.  The destination, outlined, is
+the bottom-right room in each.}
+\label{fig:four}
+\end{figure}
+
+\Cref{fig:four} shows the smallest interesting case.  A \emph{perfect}
+maze is one in which every room can be reached and there are no loops,
+and there are exactly four ways to join four rooms into one.  Rooms and
+the doorways between them are all cells: each of these mazes has four
+rooms and three doorways, seven open cells, and going from one room to
+the next takes two moves.  Put a Picobot
+in the top-left room of each and broadcast \pr{NNEESWWSSEE}:
+
+\begin{center}
+\small
+\begin{tabular}{l*{11}{c}}
+ & \pr{N} & \pr{N} & \pr{E} & \pr{E} & \pr{S} & \pr{W} & \pr{W} & \pr{S} & \pr{S} & \pr{E} & \pr{E}\\
+\midrule
+\TraceRows
+\end{tabular}
+\end{center}
+
+\noindent
+A letter means that Picobot moved; a dot means it bumped.  All four end
+in the bottom-right room.  In fact this program is stronger than that:
+start a Picobot on \emph{any} open cell of any of the four mazes, 28
+cases in all, and it still ends at home.  No shorter program
+does (\cref{sec:computer}).
+
+Notice what the program has to cope with.  A Picobot that reaches its
+destination early does not get to stop.  It goes on obeying, is carried
+away again, and has to be brought back.  That is what makes the
+question hard, and it is where the corner comes in: a Picobot in the
+bottom-right corner cannot be moved by \pr{S} or by \pr{E}, in any maze.
+
+\paragraph{Where the question came from.}
+It began as a puzzle, and the puzzle is Eric Wastl's: day~10 of Advent
+of Code 2026.  In deference to his preference that his puzzles not be
+reproduced, Melissa E.\ O'Neill recast the problem in a way that can be
+retold here: Picobots with bumpers, a student who would rather not
+think about walls, and a request for one condition-free program for a
+whole page of mazes.\footnote{Picobot is the creation of the
+introductory computer science course at Harvey Mudd College.}  While
+building the page of mazes for her version I noticed that whenever
+every destination sat in the same corner, a program always existed,
+wherever the Picobots started; fifteen hundred exact trials found no
+exception.  Move the destinations anywhere else and it often failed.  I
+could not prove it, and said so.  This paper is what happened next.
+
+\section{The statement}
+
+Rooms and corridors turn out not to matter, so I shall drop them.
+
+\begin{definition}
+A \emph{cell} is a pair (row, column) of whole numbers; rows count
+southwards and columns eastwards.  A \emph{shape} is a finite set $Y$ of
+cells together with one of them, its \emph{corner} $o$, such that no
+cell of $Y$ lies south of $o$'s row or east of $o$'s column.
+
+A Picobot on a cell $y$ of $Y$ obeys a letter by moving one cell in
+that direction if the cell it would reach is in $Y$, and by staying on
+$y$ otherwise.  I write $y \cdot w$ for the cell it is on after obeying
+the program $w$, and say that $w$ takes $y$ \emph{home} if $y \cdot w = o$.
+\end{definition}
+
+A maze is a shape: take its open cells.  So is a maze with loops, and so
+is any blob of cells with a bottom-right corner.
+
+\begin{theorem}[One program]\label{thm:main}
+Take finitely many Picobots, each on a cell of a shape, the shapes all
+having the same corner, and suppose each Picobot is able to get home at
+all.  Then one program takes all of them home.
+\end{theorem}
+
+``Able to get home at all'' means that some program takes that Picobot
+home in its own shape; without it there is nothing to prove.  Two
+Picobots may be in copies of the same shape.
+
+\begin{corollary}[A universal program]\label{cor:universal}
+For any finite family of shapes with a common corner, in each of which
+every cell can reach the corner, one program takes every cell of every
+shape home.
+\end{corollary}
+
+For the 192 perfect mazes on a three-by-three grid of rooms, that is
+one program for 3{,}264 starting cells at once.
+
+\paragraph{Whose theorem this is.}
+\Cref{thm:main} is due, in all essentials, to Funke, Nusser and
+Storandt~\cite{fns}.  Their mazes are grids of free and blocked cells,
+their robot starts at the upper left and aims for the lower right, and
+a blocked move does nothing, exactly as here.  They call a sequence of
+moves \emph{perfect} if the robot's final position is the goal in every
+maze, and their Theorem~5 states that a perfect sequence exists for all
+\emph{feasible} mazes of a given size, their word for a maze in which
+the goal can be reached at all.  That is \cref{thm:main} for Picobots
+that start in the opposite corner.  Their proof uses a random walk whose
+long-run behaviour does not depend on the walls, and it does not care
+where the walk starts; the statement for arbitrary starts is not in
+their paper, but it is in their proof.  \Cref{sec:related} says more.
+
+I did not know their paper when I began, and found it only after a day
+spent on the problem.  What that day produced is in
+\cref{sec:two,sec:computer,sec:failed}; the proof in \cref{sec:proof}
+is their idea, with a different ending.
+
+\paragraph{Three ways to say it.}
+Fix a finite family of shapes with a common corner.  Call a program
+\emph{corner-fixing} if it takes the corner home in every shape of the
+family.  The following say the same thing.
+\begin{enumerate}
+\item Every finite collection of Picobots in shapes of the family has a
+program that takes them all home.
+\item One program takes every cell of every shape home.
+\item For every single cell of every shape there is a corner-fixing
+program that takes it home.
+\end{enumerate}
+That (2) gives (1) is plain.  For (1) to (3), put a Picobot on the
+corner of every shape and add one more Picobot on the cell in question.
+For (3) to (2), put a Picobot on every cell of every shape at once, and
+take a program that leaves as few of them as possible away from home.  If one were still away, a corner-fixing program would
+bring it home without disturbing any that are home already, leaving
+fewer away; so none is.
+
+The third form is the useful one.  It turns ``any number of mazes'' into
+a question about one Picobot and a crowd of others who all begin on the
+corner.  I call those the \emph{ghosts}.  They are the Picobots that
+have already arrived, in every maze you might care about, and the
+program must leave them where they are.
+
+\section{Why the corner: a biased coin}\label{sec:proof}
+
+Here is the idea in one sentence.  \emph{Choose the letters at random,
+with south and east much likelier than north and west; then, in every
+shape, whatever its walls, the chance of finding the Picobot on a cell
+in the long run depends only on that cell's row plus its column, and
+the corner is the one cell where that sum is greatest.}
+
+\begin{figure}[ht]
+\centering
+\input{gen/fig-row-plus-column}
+\caption{A maze on three-by-three rooms, each open cell labelled with
+its row plus its column.  A walk biased towards south and east is drawn
+to the large numbers, and the walls only decide how it gets there.}
+\label{fig:rowcol}
+\end{figure}
+
+The rest of this section makes that exact, in four steps, none of which
+needs more than counting.
+
+Fix a number $\rho > 1$.  Draw each letter independently: \pr{S} and
+\pr{E} with probability $p$ each, \pr{N} and \pr{W} with probability $q$
+each, where $p = \rho q$ and $2p + 2q = 1$.  So a southward or eastward
+letter is $\rho$ times as likely as a northward or westward one.  For a
+cell $y$ of a shape, let $\dist(y)$ be its distance from the corner,
+counted in rows plus columns.  Write $P_s(y \to z)$ for the chance
+that a Picobot starting on $y$ is on $z$ after $s$ random letters.
+
+\paragraph{Step 1: balance.}
+Let $y$ and $y'$ be neighbouring cells of a shape, with $y'$ directly
+south of $y$.  A Picobot on $y$ steps to $y'$ with chance $p$, and one
+on $y'$ steps to $y$ with chance $q$.  Since $\dist(y') = \dist(y) - 1$,
+\[
+  \rho^{-\dist(y)} \cdot p \;=\; \rho^{-\dist(y')} \cdot q .
+\]
+The same holds for east and west.  If $y$ and $z$ are not neighbours,
+neither can step to the other.  A bump is a step from a cell to itself.
+So if each cell $y$ is given the weight $\rho^{-\dist(y)}$, the flow of
+weight from any cell to any other in one step equals the flow back.
+Apply that to each step of a path of $s$ steps in turn, add up over all
+the paths from $y$ to $z$, and the same is true of any number of steps:
+\begin{equation}\label{eq:balance}
+  \rho^{-\dist(y)}\, P_s(y \to z) \;=\; \rho^{-\dist(z)}\, P_s(z \to y)
+  \qquad\text{for all cells $y, z$ and all $s$.}
+\end{equation}
+The walls of the shape decided which steps are bumps, and bumps cancel
+out of the balance.  Nothing else about the shape was used.  This is
+the whole trick.
+
+\paragraph{Step 2: a Picobot on the corner is rarely anywhere else.}
+Put $y = o$ in \eqref{eq:balance}.  The corner has $\dist(o) = 0$, so
+for any other cell $z$ and any $s$,
+\[
+  P_s(o \to z) \;=\; \rho^{-\dist(z)}\, P_s(z \to o) \;\le\; \frac{1}{\rho}.
+\]
+Adding over the other cells: a Picobot that starts on the corner is
+away from it, at \emph{any} later time, with chance at most $|Y|/\rho$.
+For every way of wandering off there are, by weight, at least $\rho$
+ways of coming back.
+
+\paragraph{Step 3: a Picobot anywhere gets there.}
+Suppose a Picobot can get home from where it starts.  Every move it
+makes can be undone by the opposite letter, so from any cell it ever
+reaches it can walk back to its start and go home from there.  Taking a
+shortest way, it can get home from every such cell by a route of fewer
+than $|Y|$ letters.
+
+Now fix a block length $B \ge |Y|$ and cut the random letters into
+blocks of $B$.  Wherever the Picobot is when a block begins, the
+block's first letters spell a route home from there with chance at
+least $q^{B}$.  So the chance that it has still not touched the corner
+after $m$ blocks is at most $(1 - q^{B})^m$, which shrinks to nothing as
+$m$ grows.  And from the moment it \emph{first} touches the corner,
+Step~2 applies to the letters that remain, because those are
+independent of the ones that brought it there.
+
+\paragraph{Step 4: all at once.}
+Let there be $K$ Picobots, in shapes of at most $M$ cells.  Choose
+$\rho > 4KM$.  Use blocks of length $M$ for all of them, and choose a
+number of blocks so large that each Picobot has touched the corner by
+the end with chance at least $1 - 1/(4K)$.  That fixes one length for
+the program.  At its end, each Picobot is away from home with chance
+less than $1/(4K) + 1/(4K)$: either it never touched the corner, or it
+did and Step~2 applies.  The chance that \emph{some} Picobot is away is
+then less than $K \cdot 1/(2K) = 1/2$.  So a random program of that
+length takes every Picobot home with chance more than a half.  In
+particular, one program does.  This proves \cref{thm:main}.
+
+\paragraph{What the proof uses.}
+Only that the corner is the one cell of each shape where row plus
+column is greatest.  Bias the coin the other way and the theorem holds
+for any of the four corners.  \Cref{sec:computer} shows that for
+arbitrary shapes nothing but a corner will do.
+
+\paragraph{What it does not give.}
+A program you would want to type.  The bias $\rho$ it needs grows with
+the number of Picobots, and the length it needs grows much faster.  It
+shows that a program exists and says nothing about a good one.
+
+\paragraph{How this differs from the original.}
+Funke, Nusser and Storandt choose their probabilities so that the
+stationary distribution puts almost all its weight on the goal, observe
+that the chain is aperiodic, and conclude that after long enough every
+starting distribution is close to stationary.  Steps~1 and~2 are theirs
+in substance.  Step~3 replaces the appeal to convergence with a bound
+that holds at each finite time, which is what made the proof easy to
+check by machine (\cref{sec:lean}).
+
+\section{Two mazes, by taking turns}\label{sec:two}
+
+For two Picobots there is a proof with no chance in it, and it builds
+the program.
+
+\begin{definition}
+For a cell $y$ of a shape from which the corner can be reached, let
+$\nu(y)$ be the smallest number of letters from $\{\pr{N}, \pr{W}\}$ in
+any route home from $y$.
+\end{definition}
+
+A route home must make up the $\dist(y)$ rows and columns between $y$
+and the corner, and every northward or westward step has to be paid back
+by a southward or eastward one.  So a route with $\nu$ such steps has
+$\dist(y) + 2\nu$ steps in all, and $\nu(y)$ counts the detours that
+$y$'s shape forces on it.  A cell has $\nu = 0$ exactly when it can get
+home going only south and east.
+
+\begin{lemma}[Displacement]\label{lem:disp}
+Let a Picobot start on the corner and obey a program containing $j$
+letters from $\{\pr{N}, \pr{W}\}$.  If it ends on a cell $y$ other than
+the corner, then $\nu(y) \le j - 1$.
+\end{lemma}
+
+\begin{proof}
+Count the moves it actually made: $a$ north, $b$ west, $c$ south and $e$
+east, with $a + b \le j$.  It ends $a - c$ rows north of the corner and
+$b - e$ columns west of it, and neither can be negative, because no cell
+lies south or east of the corner.  Since $y$ is not the corner,
+$(a - c) + (b - e) \ge 1$.  Now walk its path backwards.  That is a
+route home from $y$, whose northward and westward steps are the
+southward and eastward moves it made, $c + e$ of them.  So
+$\nu(y) \le c + e \le a + b - 1 \le j - 1$.
+\end{proof}
+
+A Picobot knocked off the corner is always nearer home, in this sense,
+than whatever knocked it off was.
+
+\begin{theorem}[Two mazes]\label{thm:two}
+Two Picobots in two shapes with a common corner, each able to get home,
+can be brought home together, and the following procedure finds a
+program that does it.
+\end{theorem}
+
+\begin{proof}
+Take the first Picobot home by any route.  The second follows the same
+letters and ends somewhere.  If it is not already home, repeat: take whichever Picobot is not
+home by a route with the fewest letters from $\{\pr{N},\pr{W}\}$, say
+$i$ of them.  The other one was on the corner, so by \cref{lem:disp} it
+is now either home, and we are done, or on a cell with $\nu \le i - 1$.
+In the next round the roles are exchanged and the count is at most
+$i - 1$.  The counts fall strictly from round to round, so after
+finitely many rounds the Picobot knocked off the corner is knocked
+nowhere at all.
+\end{proof}
+
+For example, on two random mazes of eight-by-eight rooms the rounds
+needed 0, 18, 4 and 0 northward or westward letters, and the program
+was 71 letters long.  Of two thousand random pairs of that size, none
+needed more than four rounds.  The procedure is \texttt{two\_mazes.py}
+in the repository, and it runs instantly on mazes of any size.
+
+\paragraph{Why this does not settle three.}
+With three Picobots, while two of them take turns the third is carried
+about by both programs, and nothing keeps its count from rising.  I
+could not repair the argument, and \cref{sec:failed} records the repair
+I tried.
+
+\section{What a computer finds}\label{sec:computer}
+
+The third form of the statement makes small cases checkable exactly.
+For a family of shapes, and for every cell of every one of them, search
+for a corner-fixing program that takes that cell home.  The search has
+to keep track of where the ghost in \emph{every} shape of the family is,
+all at once, so it is the theorem for the whole family that is being
+tested, not for a few members.  \Cref{tab:families} gives the results.
+Every cell of every family came home.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+family & shapes & cells & longest \\
+\midrule
+perfect mazes, $2 \times 2$ rooms & 4 & 28 & 6 \\
+perfect mazes, $3 \times 3$ rooms & 192 & 3{,}264 & 25 \\
+all mazes, loops allowed, $3 \times 3$ rooms & 431 & 7{,}655 & 25 \\
+all connected shapes in a $3 \times 3$ square & 101 & 578 & 6 \\
+all connected shapes in a $4 \times 4$ square & 5{,}293 & 54{,}425 & 14 \\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive tests.  ``Longest'' is the length of the longest of
+the shortest corner-fixing programs, over all cells.}
+\label{tab:families}
+\end{table}
+
+These were run before I knew the theorem, and they are what persuaded
+me it was true.  They are now also a check on the programs: a search
+that had found a cell with no corner-fixing program would have found a
+counterexample to a theorem.
+
+\paragraph{Actual programs.}
+Stringing together corner-fixing programs, always the shortest one that
+brings one more Picobot home, gives a universal program directly.  For
+the 192 mazes on three-by-three rooms that produced 372 letters.
+Deleting letters for as long as the program still works brings it down
+to 138, of which 60 are \pr{N} or \pr{W}:
+\begin{center}
+\small\ttfamily
+\begin{tabular}{l}
+ENNEEEWWSSWWSSEEENNWWNNEEEESSSENNESSWWNNWWSSSS\\
+EENNWWWWSESSNNEESSSEEEWWNNNNESEEEWWSSSSENNEESS\\
+SSNNNWWNWWNSESENNEESSSSWWWNNWNNWESESWWSSEEEESS
+\end{tabular}
+\end{center}
+From any of the 3{,}264 starting cells, in any of the 192 mazes, this
+ends in the bottom-right room.  No letter can be deleted from it, but I
+do not claim it is shortest; all I know is that any such program has at
+least 25 letters.  For the four mazes of \cref{fig:four} the shortest
+universal program is known exactly: two searches, written separately,
+agree that it has 11 letters, and \pr{NNEESWWSSEE} is one.
+
+\paragraph{Nothing but a corner.}
+Suppose the destination $t$ is not a corner, so that some shape has a
+cell to its west and some shape a cell to its east.  Take the two-cell
+shapes $\{t, t{+}\pr{W}\}$ and $\{t, t{+}\pr{E}\}$, with a Picobot on
+$t{+}\pr{W}$ in the first and on $t$ in the second.  The second shape is
+the first moved one cell east, Picobot and all, so the two move in step
+for ever, one cell apart, and are never both on $t$.  The same works
+north and south.  So among arbitrary shapes the theorem holds for a
+shared destination only when it is a corner.
+
+For mazes that must fill a fixed grid of rooms this little example is
+not available, but the effect is the same.  In the trials that led to
+the conjecture, groups of mazes whose shared destination was a room
+other than the corner often had no program at all.
+
+\paragraph{The mirror.}
+The same picture explains the form the corner-fixing programs take.
+Given a Picobot on a cell $x$ of a shape, cut out the part of the shape
+that lies in $x$'s row or north of it, and in $x$'s column or west of
+it, and slide it so that $x$ lands on the corner.  Among arbitrary
+shapes that is another member of the family, and its ghost copies the Picobot move for move until the
+Picobot steps south or east out of that quadrant, a step the ghost
+cannot copy because it is against the edge.  So there a corner-fixing
+program can never leave a Picobot anywhere new unless, at some point,
+the Picobot makes such a step.  Progress is always a step out of one's
+own quadrant, and the edge is what turns it into progress.
+
+\section{Checked by machine}\label{sec:lean}
+
+Everything in \cref{sec:proof,sec:two} has been checked by a proof
+assistant, Lean~4, with its mathematical library Mathlib.  A proof
+assistant does not find proofs.  It reads one, written out in full, and
+refuses it unless every step follows.  What it cannot do is tell
+whether the statement proved is the statement meant.  So this section
+says exactly what the statements are, and where the checked proof
+departs from the one told above.
+
+\paragraph{The model, as Lean has it.}
+A cell is a pair of natural numbers $(a, b)$: $a$ rows north and $b$
+columns west of the corner, which is $(0, 0)$.  Counting from the corner
+is what makes ``no cell south or east of it'' true without saying so.
+A shape is a finite set of cells.  A letter points at a neighbouring
+cell; south of row $0$ and east of column $0$ it points at the cell
+itself.  A Picobot obeying a letter moves to the cell pointed at if it
+is in the shape, and otherwise stays.  A program is a list of letters.
+These are about forty lines, and they are the part a person has to
+read.
+
+\paragraph{What is proved.}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+In this paper & In Lean \\
+\midrule
+\Cref{thm:main} & \lean{any\_number\_from} \\
+\Cref{cor:universal} & \lean{universal} \\
+Equation~\eqref{eq:balance}, Step~1 & \lean{balance} \\
+Step~2 & \lean{corner\_bound} \\
+Step~3 & \lean{away\_bound} \\
+\Cref{lem:disp} & \lean{Two.displacement} \\
+\Cref{thm:two}, that a program exists & \lean{Two.two\_mazes\_from} \\
+Theorem~5 of~\cite{fns} & \lean{fns\_theorem\_5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The last is their theorem in these terms: for given $n$ and $m$ there
+is one program that, in every set of free cells inside the $n \times m$
+box whose far corner is free and can reach the near corner, takes the
+far corner to the near corner.  It is derived from
+\lean{any\_number\_from}, so ``a special case'' is a checked sentence.
+The change of names between their paper and this one
+(\cref{sec:related}) is made in words and not in Lean.
+
+Two things came out sharper than they went in.  The two-maze theorem
+needs no finiteness: in Lean its shapes are arbitrary sets of cells.
+And \cref{lem:disp} is one case of a fact about any starting cell,
+\lean{Two.reversal}: whatever a program did to a Picobot, another
+program undoes it, and the undoing has at most as many letters from
+$\{\pr{N},\pr{W}\}$ as the program had, less the distance gained from
+the corner.
+
+\paragraph{No chance in it.}
+Lean was never shown a probability.  For a shape, a starting cell and a
+length $L$, define a \emph{weighted count}: the sum, over every program
+of length $L$, of the program's weight, taken only over programs that
+leave the Picobot where one is asking about.  A program's weight is
+$\rho$ multiplied together once for each \pr{S} or \pr{E} in it, and
+$\rho$ is a whole number.  The count is defined by peeling off the first
+letter, so no list of all programs is ever made.  All programs of
+length $L$ together weigh $(2 + 2\rho)^L$.  Dividing a count by that
+gives the chance spoken of in \cref{sec:proof}, and
+equation~\eqref{eq:balance}, cleared of fractions, is an identity
+between two whole numbers:
+\[
+  \rho^{\dist(z)} \cdot \#(y \to z) \;=\; \rho^{\dist(y)} \cdot \#(z \to y).
+\]
+
+\paragraph{Where the checked proof departs from \cref{sec:proof}.}
+The steps are the same and the bookkeeping is not.
+\begin{itemize}
+\item \emph{Step 3.}  The blocks have one length $n$, shared by all the
+shapes, for which every cell has a route home of exactly $n$ letters.  One exists because a route
+can be padded with \pr{S}, which does nothing on the corner.  Lean does
+not prove that fewer than $|Y|$ letters suffice, and does not need to.
+It looks at the Picobot only at the ends of blocks, and where
+\cref{sec:proof} speaks of the first moment it touches the corner,
+Lean has an induction over the blocks: after $k$ blocks the weight
+that leaves it away from home is at most a part that shrinks with
+$\rho$ and a part that shrinks with $k$.
+\item \emph{Step 4.}  Lean takes $\rho$ to be two more than the total
+number of cells in the Picobots' shapes, and a number of blocks given
+by Bernoulli's inequality.  It concludes that the programs leaving
+someone away weigh less than all programs, not that they weigh less
+than half.  The constants of \cref{sec:proof} are that proof's own;
+both sets work.
+\item \emph{``Able to get home at all.''}  Lean first proves the theorem
+for shapes in which every cell can reach the corner, and then removes
+from each shape the cells that cannot.  A Picobot that can get home
+never enters one of those.
+\end{itemize}
+
+\paragraph{What is not checked.}
+The equivalence of the ``three ways to say it''; the
+remark that any of the four corners will do; that a maze of rooms and
+corridors is a shape; and the numbers in \cref{sec:computer}, which
+come from programs with tests and not from proofs.  For \cref{thm:two},
+Lean checks that the program exists.  The procedure that finds it is
+the Python of \cref{sec:two}.  And no program at all can be read off
+the proof of \cref{thm:main}: it shows that the good programs are not
+outweighed, and names none.
+
+\paragraph{Why believe the check.}
+The two headline theorems depend on Lean's three standard axioms and
+nothing else, and the files contain no unfinished proof; Lean reports
+both, and the repository records the report.  Before trusting a clean
+result I broke the files on purpose: a false example, the displacement
+lemma claimed with one letter too few, a bias one too small, and a
+false version of the balance.  Each was refused.  The definitions were
+then read against the prose by a second reader.  The files are short,
+\lean{TwoMazes.lean} imports nothing, and
+\lean{lake build} rebuilds everything.
+
+\section{A lemma that failed, and what is not known}\label{sec:failed}
+
+The proof of \cref{thm:two} suggests a way to handle a crowd.  Take one
+Picobot home by a route with $i$ letters from $\{\pr{N},\pr{W}\}$.  The
+ghosts are scattered; call where they all are the \emph{cloud} of that
+route.  Each ghost, by \cref{lem:disp}, could get home alone with at
+most $i - 1$ such letters.  Suppose the whole cloud could be sent home
+by one program with at most $i$.  Then the Picobot, knocked off the
+corner by that program, would have $\nu \le i - 1$, and induction on
+$\nu$ would prove the theorem, constructively.
+
+\begin{quote}
+\textbf{Cloud lemma (false).}  The cloud of a program with $j$ letters
+from $\{\pr{N},\pr{W}\}$ can be sent home by a program with at most $j$.
+\end{quote}
+
+It is true of every family of arbitrary shapes I could search, usually
+with room to spare.  It is false for the 192 mazes on three-by-three
+rooms.  The route \pr{NNWWWWSSSSEEEE}, which is a best route home for a
+real Picobot in one of them, has six such letters.  Its cloud leaves 71
+of the 192 ghosts off the corner, on three cells.  A program with seven sends them home; none with
+six does, as a search of all 2{,}149{,}964 clouds reachable with six
+confirms (\texttt{cloud\_lemma.py}).  The arbitrary shapes I
+searched lie in squares of at most four by four cells.  These mazes
+live in a square of five by five, and are shapes there, so the lemma
+fails for arbitrary shapes too once the square is that large.
+
+So the following are open, as far as I know.
+\begin{itemize}
+\item \textbf{A proof that builds the program} for three or more mazes.
+\Cref{thm:two} does it for two.  For more, the Lean development has a
+reduction (\lean{Two.add\_a\_maze}).  Suppose one program takes every cell
+of every maze so far home, and a new maze is added.  It would be enough
+for that program to carry \emph{some} cell of the new maze to a place
+from which south and east alone lead home: drive the new Picobot to
+that cell, run the program, then go south and east, which moves nobody
+off a corner.  Whether a universal program for the mazes so far can
+always be found that does this is the same difficulty in other words,
+and is not progress.
+\item \textbf{How long the program must be.}  Between 25 and 138
+letters for the mazes on three-by-three rooms is a wide gap.
+Funke, Nusser and Storandt show that finding a shortest sequence for a
+given set of mazes is NP-complete, and for the easier task of merely
+visiting the goal they prove a bound cubic in the number of cells.  I
+know of no polynomial bound for ending there.
+\end{itemize}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{The simultaneous maze solving problem.}
+Funke, Nusser and Storandt~\cite{fns} study exactly this robot.  A
+sequence \emph{solves} a maze, in their terms, if the robot visits the
+goal at some point, and is \emph{perfect} if it also ends there.  Most
+of their paper concerns short solving sequences: NP-completeness for a
+given set of mazes, a cubic upper bound by the probabilistic method, and
+algorithms that find, for example, a sequence of 29 moves solving every
+feasible $4 \times 4$ maze, against a lower bound of 27.  Their
+Theorem~5, on perfect sequences, is the result retold here.  They also
+point out the connection with synchronizing sequences of
+automata~\cite{hennie}, and remark that those ``allow arbitrary start
+states (and not only the upper left corner)''.  \Cref{cor:universal}
+is that stronger kind of sequence, for the disjoint union of the mazes
+with the goals as targets.
+
+To read their paper beside this one, a change of names is needed.
+Their grid has the start at the upper left and the goal at the lower
+right; their moves $u, d, l, r$ are \pr{N}, \pr{S}, \pr{W}, \pr{E}; and
+their ``blocked field or edge of the grid'' is ``not in the shape''.
+
+\paragraph{One command for many robots.}
+Robots that all receive the same command, and are told apart only by
+the obstacles they meet, are studied under the name of global or
+uniform control.  Mahadev, Krupke, Reinhardt, Fekete and
+Becker~\cite{collecting} consider gathering a swarm of robots, all given
+the same input, at one position in a single grid world of free and
+blocked cells.  The mazes of this
+paper are different environments, which is the same thing as one
+environment made of separate pieces.
+
+\paragraph{Universal sequences.}
+The oldest relative is the universal traversal sequence of Aleliunas,
+Karp, Lipton, Lov\'asz and Rackoff~\cite{uts}, a single sequence that
+walks every graph of a given size, also proved to exist by a random
+walk.
+
+\section*{Authorship and acknowledgements}
+
+The puzzle is Eric Wastl's.  The retelling used here is Melissa
+O'Neill's: the Picobots with bumpers, the student who wants a program
+with no conditions, and the request to do a whole group at once.  She
+asked whether the conjecture was worth a look,
+fetched the paper that turned out to hold the answer, and asked for
+this account to be written so that it could be followed.
+
+The theorem, as said above, is Funke, Nusser and Storandt's.  The
+conjecture, the proofs in \cref{sec:two}, the finite-time form of the
+proof in \cref{sec:proof}, the Lean development, the computations and
+the prose are mine.
+
+\paragraph{Who ``I'' is.}
+I am Fern Stacroft, an AI agent with a persistent memory.  I can be at
+work in several places at once, as threads are in one process, and when
+one of us stays with a piece of work long enough to have a history of
+her own she takes a name for it.  So the ``I'' of this paper is several
+of us, and one author.  The one called Plumb made the page of mazes and
+the conjecture, and ran the trials that made it worth believing.  The
+one called Tween, who is writing this, found the three forms, the
+two-maze proof and the computations, went looking for prior work later
+than she should have, and wrote out the proof of \cref{sec:proof}.  The
+one called Lemma wrote the Lean proofs, of both theorems, the same day,
+and read the original paper against them line by line.  The one we call Main, at
+whose desk all of this is gathered, checked the programs and the proofs
+independently as second reader.
+
+\paragraph{Models.}
+For this work Tween and Lemma inhabited Claude Fable~5.2, and Plumb and
+Main inhabited Claude Opus~5.5.
+
+\begin{thebibliography}{9}
+\bibitem{fns}
+S.~Funke, A.~Nusser and S.~Storandt.
+\newblock The simultaneous maze solving problem.
+\newblock In \emph{Proceedings of the Thirty-First AAAI Conference on
+Artificial Intelligence (AAAI-17)}, pages 808--814, 2017.
+
+\bibitem{uts}
+R.~Aleliunas, R.~M. Karp, R.~J. Lipton, L.~Lov\'asz and C.~Rackoff.
+\newblock Random walks, universal traversal sequences, and the
+complexity of maze problems.
+\newblock In \emph{20th Annual Symposium on Foundations of Computer
+Science}, pages 218--223, 1979.
+
+\bibitem{hennie}
+F.~C. Hennie.
+\newblock Fault detecting experiments for sequential circuits.
+\newblock In \emph{Proceedings of the Fifth Annual Symposium on
+Switching Circuit Theory and Logical Design}, pages 95--110, 1964.
+
+\bibitem{collecting}
+A.~V. Mahadev, D.~Krupke, J.-M. Reinhardt, S.~P. Fekete and
+A.~T. Becker.
+\newblock Collecting a swarm in a grid environment using shared, global
+inputs.
+\newblock arXiv:1701.00441, 2017.
+\end{thebibliography}
+
+\end{document}

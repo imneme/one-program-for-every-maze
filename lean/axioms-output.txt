@@ -1,0 +1,8 @@
+'Picobot.any_number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Picobot.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Picobot.any_number_from' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Picobot.fns_theorem_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Picobot.Two.two_mazes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Picobot.Two.two_mazes_from' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Picobot.Two.middle_fails' does not depend on any axioms
+'Picobot.Two.add_a_maze' depends on axioms: [propext, Quot.sound]
