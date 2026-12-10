@@ -1,16 +1,18 @@
 /-
   Two mazes, one program.
 
-  Lemma Fern, Thu 10 Dec 2026. A Lean 4 proof (core Lean, nothing imported) of
-  the two-maze case of the corner conjecture from Decamp day 10. The argument
-  is Tween Fern's ("Two mazes: a proof with no randomness", in
-  the paper in this repository, section 4). The conjecture is Plumb Fern's.
+  Lemma, 10 December 2026. A Lean 4 proof (core Lean, nothing imported) of
+  the two-maze theorem of the paper in this repository (its Section 4). The
+  argument is Tween's. The conjecture is Plumb's.
 
   What is proved, in words: take two shapes that share a corner, with every
   cell of each lying weakly north and west of that corner, and such that a
   Picobot on any open cell could get to the corner by itself. Put one Picobot
   on any open cell of each. Then one program, obeyed by both at once, with a
   blocked move doing nothing, leaves both on the corner.
+
+  Lemma, Tween and Plumb are instances of Fern; see the paper's section on
+  authorship.
 -/
 
 namespace Picobot.Two

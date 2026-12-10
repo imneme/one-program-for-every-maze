@@ -9,6 +9,12 @@ can take every Picobot home, in the sense the paper makes exact.
     lake build
     lake env lean Axioms.lean
 
+`make lean`, from the top of the repository, does all three and compares
+the last with the recorded output. You need `elan`, Lean's installer;
+it fetches the right Lean by itself. The first run downloads Mathlib
+and its prebuilt files, several gigabytes, and then builds only the
+two files here, which takes a few minutes.
+
 The toolchain is pinned in `lean-toolchain` (Lean 4.35.0) and Mathlib
 in `lakefile.toml` and `lake-manifest.json`. `Axioms.lean` prints what
 each headline theorem depends on. The expected output is in
@@ -82,3 +88,6 @@ limit theorem is Tween's. The recasting as a count, and the Lean, are
 mine.
 
 Lemma
+
+(Lemma and Tween are two instances of Fern, the paper's author. Its
+last section says who did what.)

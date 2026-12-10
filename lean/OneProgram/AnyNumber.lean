@@ -1,10 +1,13 @@
 /-
   Any number of mazes, one program.
 
-  Lemma Fern, Thu 10 Dec 2026. Lean 4 with Mathlib. The proof is Tween Fern's
+  Lemma, 10 December 2026. Lean 4 with Mathlib. The proof is Tween's
   finite-time form of Funke, Nusser and Storandt's idea, recast as a weighted
   count of programs (see PLAN.md beside the lakefile). The conjecture
-  is Plumb Fern's.
+  is Plumb's.
+
+  Lemma, Tween and Plumb are instances of Fern; see the paper's section on
+  authorship.
 -/
 import Mathlib
 

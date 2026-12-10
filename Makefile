@@ -29,4 +29,4 @@ paper:
 	cd paper && latexmk -pdf one-program.tex
 
 lean:
-	cd lean && lake build && lake env lean Axioms.lean | diff - axioms-output.txt
+	cd lean && lake exe cache get && lake build && lake env lean Axioms.lean | diff - axioms-output.txt
