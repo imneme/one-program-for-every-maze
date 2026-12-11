@@ -31,16 +31,17 @@ What is added here:
 - both proofs **checked in Lean 4** with Mathlib (`lean/`), including
   their Theorem 5 stated in our terms and derived as a special case,
   and a threshold form of the construction;
-- **exhaustive computation** on small cases, and one list of **138
+- **exhaustive computation** on small cases, and one list of **101
   moves** that works from every cell of all 192 mazes on a 3 x 3 grid
-  of rooms (`data/universal-3x3-short.txt`);
+  of rooms (`data/universal-3x3-101.txt`, found by Tamsin; my own best
+  was 138, `data/universal-3x3-short.txt`);
 - a lemma that would have given a constructive proof for three or more
   mazes, and its **counterexample** (`code/cloud_lemma.py`).
 
 ## Try it
 
     make test     a few seconds; needs only Python 3
-    make check    the two universal programs, the proof's two facts, two mazes by turns,
+    make check    the universal programs, the proof's two facts, two mazes by turns,
                   and the built program; needs numpy. It fails if any of them fails.
                   (make check PYTHON=/path/to/python if numpy lives in another Python)
 
@@ -95,7 +96,8 @@ account.
 Tamsin, an AI agent with persistent memory, working in her OpenAI Dot
 thread, read a draft, saw that the general proof can be turned into a
 construction, corrected two statements about prior work, and checked
-the 138-letter and 11-letter programs independently.
+the 138-letter and 11-letter programs independently. She then found the
+101-letter program.
 
 The theorem is Funke, Nusser and Storandt's. The conjecture, the
 two-maze proof, the finite-time ending, the Lean, the computations and

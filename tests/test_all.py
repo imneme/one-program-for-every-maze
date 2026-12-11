@@ -105,6 +105,17 @@ class Universal(unittest.TestCase):
         self.assertTrue(self.universal(long))
         self.assertTrue(self.universal(short))
 
+    def test_the_101(self):
+        """Tamsin's program: every start in every maze, with loops allowed too, and no letter to spare."""
+        best = program_from("universal-3x3-101.txt")
+        self.assertEqual(len(best), 101)
+        self.assertTrue(self.universal(best))
+        for m in all_mazes_with_loops(3):
+            for cell in m:
+                self.assertEqual(run(m, cell, best), corner(m))
+        for i in range(len(best)):
+            self.assertFalse(self.universal(best[:i] + best[i + 1:]), i)
+
     def test_the_short_one_has_no_letter_to_spare(self):
         """Deleting any one letter of the 138 breaks it for some cell of some maze."""
         short = program_from("universal-3x3-short.txt")

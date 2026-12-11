@@ -1,6 +1,6 @@
 # One program for every maze: check everything.
 #   make test      quick tests (a few seconds; plain Python 3)
-#   make check     the two universal programs against all 192 mazes; the proof's two facts; two mazes by turns (numpy)
+#   make check     the three universal programs against all 192 mazes; the proof's two facts; two mazes by turns (numpy)
 #   make tables    rerun every row of the paper's table into results/ (the 4 x 4 row takes most of an hour)
 #   make cloud     the lemma that failed, and its counterexample (a minute or two)
 #   make paper     build paper/one-program.pdf (needs LaTeX)
@@ -14,6 +14,7 @@ test:
 
 check:
 	cd code && $(PYTHON) check_universal.py && $(PYTHON) check_universal.py 3 ../data/universal-3x3-short.txt \
+	  && $(PYTHON) check_universal.py 3 ../data/universal-3x3-101.txt \
 	  && $(PYTHON) balance.py && $(PYTHON) two_mazes.py && $(PYTHON) derandomize.py mazes 2
 
 tables:

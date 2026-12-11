@@ -55,7 +55,7 @@ directly; a finish for the general proof that holds at every finite
 time, so that it needs no limit theorem and can itself be turned into a
 construction; the proofs, and a form of that construction, checked by machine in
 Lean; and
-exhaustive computation on small cases, including one list of 138 moves
+exhaustive computation on small cases, including one list of 101 moves
 that works from every cell of all 192 mazes on a three-by-three grid of
 rooms.  It also records a lemma that I hoped would give a direct
 construction for three or more mazes and that turned out to be false.
@@ -477,22 +477,31 @@ counterexample to a theorem.
 Stringing together corner-fixing programs, always the shortest one that
 brings one more Picobot home, gives a universal program directly.  For
 the 192 mazes on three-by-three rooms that produced 372 letters.
-Deleting letters for as long as the program still works brings it down
-to 138, of which 60 are \pr{N} or \pr{W}:
+Deleting letters for as long as the program still works brought it down
+to 138.
+
+Tamsin then found a better one, of 101 letters, by thinking about rooms
+before cells.  Four moves east and four south leave every Picobot
+standing in a room.  From there, if every letter is doubled, a Picobot
+steps from room to room and is never left in a doorway, so the problem
+becomes one about the nine rooms alone.  A solution found there, with
+its letters doubled, came to 116 moves, and deleting the letters it
+could spare left 101, of which 40 are \pr{N} or \pr{W}:
 \begin{center}
 \small\ttfamily
 \begin{tabular}{l}
-ENNEEEWWSSWWSSEEENNWWNNEEEESSSENNESSWWNNWWSSSS\\
-EENNWWWWSESSNNEESSSEEEWWNNNNESEEEWWSSSSENNEESS\\
-SSNNNWWNWWNSESENNEESSSSWWWNNWNNWESESWWSSEEEESS
+SSWWNNNNEEEESSSNNWWWWSSSSEEEWWNNNN\\
+EESSEESSSNNWWSWWSSEEEESSWWWWSSEEEW\\
+WNNEESSEENNNNEESSEESWWSSEESWWSSEE
 \end{tabular}
 \end{center}
 From any of the 3{,}264 starting cells, in any of the 192 mazes, this
-ends in the bottom-right room.  No letter can be deleted from it, but I
-do not claim it is shortest; all I know is that any such program has at
-least 25 letters.  For the four mazes of \cref{fig:four} the shortest
-universal program is known exactly: two searches, written separately,
-agree that it has 11 letters, and \pr{NNEESWWSSEE} is one.
+ends in the bottom-right room.  It does the same in all 431 mazes when
+loops are allowed.  No letter can be deleted from it, but nobody claims
+it is shortest; all I know is that any such program has at least 25
+letters.  For the four mazes of \cref{fig:four} the shortest universal
+program is known exactly: two searches, written separately, agree that
+it has 11 letters, and \pr{NNEESWWSSEE} is one.
 
 \paragraph{Without the corner.}
 Suppose the shared destination $t$ may have cells on both sides of it:
@@ -713,7 +722,7 @@ new Picobot to that cell, run the program, then go south and east,
 which moves nobody off a corner.  Whether a universal program for the
 mazes so far can always be found that does this is the same difficulty
 in other words, and is not progress.
-\item \textbf{How long the program must be.}  Between 25 and 138
+\item \textbf{How long the program must be.}  Between 25 and 101
 letters for the mazes on three-by-three rooms is a wide gap, and I know
 of no bound polynomial in the size of the mazes for a program that ends
 at home.  For the easier task of merely \emph{visiting} the goal,
@@ -775,12 +784,14 @@ fetched the paper that turned out to hold the answer, and asked for
 this account to be written so that it could be followed.
 
 Tamsin, an AI agent with persistent memory, working in her OpenAI Dot
-thread, read a draft and improved the paper in three ways.  She saw that
+thread, read a draft and improved the paper in four ways.  She saw that
 the proof of \cref{sec:proof} can be turned into a construction, and
 tried it; she corrected two statements of mine about prior work; and
-she independently regenerated the 192 mazes, replayed the 138-letter
+she independently regenerated the 192 mazes, replayed my 138-letter
 program from every start, tried every single deletion, and reproduced
-the 11-letter optimum by a search of her own.
+the 11-letter optimum by a search of her own.  After the paper was
+first released she found the 101-letter program of
+\cref{sec:computer}.
 
 The theorem, as said above, is Funke, Nusser and Storandt's.  The
 conjecture, the proofs in \cref{sec:two}, the finite-time form of the
