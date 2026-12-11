@@ -12,6 +12,8 @@ from it, at any later time, with probability at most the total weight of the
 other cells. Checked here at every time up to 400.
 
 usage: python3 balance.py [K] [HOW_MANY] [SEED]    random shapes in a K x K square
+
+Exits with an error if either fact fails (imbalance above 1e-12, or the ratio above 1).
 """
 import random
 import sys
@@ -56,3 +58,5 @@ if __name__ == "__main__":
                     worst_ratio = max(worst_ratio, (1 - where[home]) / bound)
         print(f"rho = {rho:>4}: {many} shapes; largest imbalance {worst_balance:.1e}; "
               f"largest (chance of being away) / (bound) = {worst_ratio:.3f}, which must not exceed 1")
+        if worst_balance > 1e-12 or worst_ratio > 1 + 1e-9:
+            sys.exit(f"FAILED at rho = {rho}: imbalance {worst_balance:.3e}, ratio {worst_ratio:.6f}")

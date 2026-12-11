@@ -52,7 +52,7 @@ nothing:
 
 | Theorem | In words |
 |---|---|
-| `two_mazes_from` | The two-Picobot case, by an argument that takes turns and never counts anything. The shapes may be infinite. |
+| `two_mazes_from` | The two-Picobot case, by an argument that takes turns, with no chance in it and no weighing of programs. The shapes may be infinite. |
 | `reversal`, `displacement` | Whatever a program did can be undone, cheaply in N and W letters when the Picobot has ended far from the corner. |
 | `middle_fails` | For a destination with a neighbour on each side, two small shapes whose Picobots are never both on it. So the corner matters. |
 | `add_a_maze` | A reduction towards a constructive proof for three or more. It is a reduction and not progress on that question. |
@@ -61,7 +61,10 @@ nothing:
 
 - **No usable program.** `greedy` is a rule that writes the program one
   letter at a time (the method of conditional expectations, which
-  Tamsin pointed out the proof allows), and `any_number_greedy` proves
+  Tamsin pointed out the proof allows; Lean's is the threshold form,
+  taking the first letter that keeps the bad programs outweighed, where
+  the paper's Section 3 and the Python take one that does not raise
+  the expectation), and `any_number_greedy` proves
   the rule works for some bias and some length. Lean does not say
   which bias and length, beyond that they exist, and the length the
   proof implies is far beyond running. The Python in `code/` runs the
@@ -73,8 +76,8 @@ nothing:
   goal the lower right; their u, d, l, r are N, S, W, E; their blocked
   field or grid edge is a cell not in the shape.
 - **The other three corners** follow by symmetry and are not stated.
-- **Nothing about short programs,** and nothing constructive for three
-  or more mazes. Both are open as far as we know.
+- **Nothing about short programs,** and no construction for three or
+  more mazes that anyone could run. Both are open as far as we know.
 
 ## How the main proof goes
 

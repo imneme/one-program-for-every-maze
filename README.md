@@ -15,8 +15,9 @@ checked by machine; and programs that check every number in the account.
 For a robot that starts in the opposite corner, the theorem is Stefan
 Funke, André Nusser and Sabine Storandt's: "The Simultaneous Maze
 Solving Problem", AAAI 2017, Theorem 5. Their proof uses a random walk
-whose long-run behaviour does not depend on the walls, and the argument
-covers every start. Read their paper first if you want the source.
+whose long-run weights, on the cells the robot can reach, are in
+proportions that do not depend on the walls, and the argument covers
+every start. Read their paper first if you want the source.
 
 What is added here:
 
@@ -28,7 +29,8 @@ What is added here:
   observation; `code/derandomize.py` builds a 67,200-letter program for
   the four mazes on 2 x 2 rooms, with the guarantee met);
 - both proofs **checked in Lean 4** with Mathlib (`lean/`), including
-  their Theorem 5 stated in our terms and derived as a special case;
+  their Theorem 5 stated in our terms and derived as a special case,
+  and a threshold form of the construction;
 - **exhaustive computation** on small cases, and one list of **138
   moves** that works from every cell of all 192 mazes on a 3 x 3 grid
   of rooms (`data/universal-3x3-short.txt`);
@@ -38,7 +40,8 @@ What is added here:
 ## Try it
 
     make test     a few seconds; needs only Python 3
-    make check    the two universal programs, the proof's two facts, two mazes by turns; needs numpy
+    make check    the two universal programs, the proof's two facts, two mazes by turns,
+                  and the built program; needs numpy. It fails if any of them fails.
                   (make check PYTHON=/path/to/python if numpy lives in another Python)
 
 By hand: the four mazes on 2 x 2 rooms are drawn in the paper's first

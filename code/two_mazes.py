@@ -7,8 +7,12 @@ off it by a program with j letters from N and W, and so (the displacement
 lemma) can get home with at most j - 1 of them. The counts fall every round,
 so it stops, and when it stops both are home.
 
-usage: python3 two_mazes.py            a demonstration on two random 12 x 12 mazes
-       python3 two_mazes.py N SEED     the same on N x N rooms
+usage: python3 two_mazes.py                     a demonstration on two random 12 x 12 mazes
+       python3 two_mazes.py N SEED              the same on N x N rooms
+       python3 two_mazes.py --trials COUNT N SEED   how many rounds COUNT random pairs need
+
+The paper's example is `two_mazes.py 8 160`, and its trial is
+`two_mazes.py --trials 2000 8 0`.
 """
 import random
 import sys
@@ -41,7 +45,24 @@ def falling(counts):
     return all(b < a for a, b in zip(counts[1:], counts[2:]))
 
 
+def trials(count, n, seed):
+    """Rounds needed by `count` random pairs of n x n-room mazes -> {rounds: how many pairs}."""
+    rng = random.Random(seed)
+    tally = {}
+    for _ in range(count):
+        one, two = random_perfect_maze(n, rng), random_perfect_maze(n, rng)
+        a, b = rng.choice(sorted(one)), rng.choice(sorted(two))
+        program, counts = take_turns(one, a, two, b)
+        assert run(one, a, program) == corner(one) and run(two, b, program) == corner(two) and falling(counts)
+        tally[len(counts)] = tally.get(len(counts), 0) + 1
+    return dict(sorted(tally.items()))
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--trials":
+        count, n, seed = (int(v) for v in sys.argv[2:5])
+        print(f"{count} random pairs of mazes on {n} x {n} rooms (seed {seed}); rounds needed: {trials(count, n, seed)}")
+        sys.exit(0)
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 12
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 5
     rng = random.Random(seed)

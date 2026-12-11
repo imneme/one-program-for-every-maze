@@ -18,7 +18,12 @@ argument allows because the letters are still independent.
 
 usage: python3 derandomize.py mazes 2 [OUT]     guaranteed: 67,200 letters for the four mazes on 2 x 2 rooms
        python3 derandomize.py loops 2           guaranteed
-       python3 derandomize.py mazes 3           NOT guaranteed, and it fails: shown for honesty
+       python3 derandomize.py mazes 3 --demo    NOT guaranteed, and it fails: shown for honesty
+
+Without --demo the run must succeed: it exits with an error unless the
+starting expectation is below one AND the finished program, replayed, leaves
+nobody away. With --demo it only reports. The expectation is computed in
+floating point; the certificate for a particular program is the replay.
 
 Needs numpy. The answer is checked at the end by simply running the program.
 """
@@ -105,6 +110,10 @@ if __name__ == "__main__":
     print(f"{kind} {size}: {len(shapes)} shapes, {len(start)} Picobots; schedule {schedule}")
     print(f"expected number away before any letter is fixed: {expected:.4f}" + ("" if expected < 1 else "   (NOT below one: no guarantee)"))
     print(f"program built: {len(program)} letters; Picobots away from home when it ends: {away}   ({time.time() - began:.1f} s)")
-    if away == 0 and len(sys.argv) > 3:
-        with open(sys.argv[3], "w") as f:
+    demo = "--demo" in sys.argv
+    out = [a for a in sys.argv[3:] if a != "--demo"]
+    if not demo and (expected >= 1 or away != 0):
+        sys.exit("FAILED: this run was required to meet the guarantee and bring everyone home")
+    if away == 0 and out:
+        with open(out[0], "w") as f:
             f.write(program + "\n")

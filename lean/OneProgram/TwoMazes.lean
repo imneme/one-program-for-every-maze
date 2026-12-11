@@ -267,8 +267,10 @@ theorem two_mazes_from (X Y : Shape) (x y : Cell) (hx : X x = true) (hy : Y y = 
 cell is joined to the corner by a chain of open cells, each next to the last:
 the ordinary meaning of "the corner can be reached". -/
 
-/-- `Joined Y x`: there is a chain of open neighbouring cells from `x` to the
-corner. -/
+/-- `Joined Y x`: there is a chain of open neighbouring cells leading from `x`
+to the corner. The cells after `x` in the chain are open; the predicate says
+nothing about `x` itself, nor about the corner when `x` is the corner. Every
+theorem that uses it also assumes `x` is open. -/
 inductive Joined (Y : Shape) : Cell → Prop where
   | home : Joined Y corner
   | move (d : Dir) (x : Cell) :

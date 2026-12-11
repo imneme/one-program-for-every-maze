@@ -53,7 +53,8 @@ time, together with what I can add to it.  The additions are a proof for
 two mazes that needs no randomness and builds the list of moves
 directly; a finish for the general proof that holds at every finite
 time, so that it needs no limit theorem and can itself be turned into a
-construction; the proofs, and that construction, checked by machine in Lean; and
+construction; the proofs, and a form of that construction, checked by machine in
+Lean; and
 exhaustive computation on small cases, including one list of 138 moves
 that works from every cell of all 192 mazes on a three-by-three grid of
 rooms.  It also records a lemma that I hoped would give a direct
@@ -180,8 +181,9 @@ maze, and their Theorem~5 states that a perfect sequence exists for all
 \emph{feasible} mazes of a given size, their word for a maze in which
 the goal can be reached at all.  That is \cref{thm:main} for Picobots
 that start in the opposite corner.  Their proof uses a random walk whose
-long-run behaviour does not depend on the walls, and it does not care
-where the walk starts; the statement for arbitrary starts is not in
+long-run weights, on the cells the robot can reach, are in proportions
+that do not depend on the walls, and it does not care where the walk
+starts; the statement for arbitrary starts is not in
 their paper, but it is in their proof.  \Cref{sec:related} says more.
 
 I did not know their paper when I began, and found it only after a day
@@ -217,9 +219,11 @@ program must leave them where they are.
 
 Here is the idea in one sentence.  \emph{Choose the letters at random,
 with south and east much likelier than north and west; then, in every
-shape, whatever its walls, the chance of finding the Picobot on a cell
-in the long run depends only on that cell's row plus its column, and
-the corner is the one cell where that sum is greatest.}
+shape, the long-run chances of finding the Picobot on the cells it can
+reach stand in proportions that depend only on each cell's row plus its
+column, whatever the walls, and the corner is the one cell where that
+sum is greatest.}  The walls decide which cells can be reached, and so
+what the proportions add up to.  They do not change the proportions.
 
 \begin{figure}[ht]
 \centering
@@ -296,16 +300,19 @@ number of blocks so large that each Picobot has touched the corner by
 the end with chance at least $1 - 1/(4K)$.  That fixes one length for
 the program.  At its end, each Picobot is away from home with chance
 less than $1/(4K) + 1/(4K)$: either it never touched the corner, or it
-did and Step~2 applies.  The chance that \emph{some} Picobot is away is
-then less than $K \cdot 1/(2K) = 1/2$.  So a random program of that
+did and Step~2 applies.  Adding these up, the expected number of
+Picobots away is less than $K \cdot 1/(2K) = 1/2$, and so is the chance
+that \emph{some} Picobot is away.  The Picobots are far from
+independent of one another, since they all hear the same letters;
+neither of those two sums needs them to be.  So a random program of that
 length takes every Picobot home with chance more than a half.  In
 particular, one program does.  This proves \cref{thm:main}.
 
 \paragraph{What the proof uses.}
 Only that the corner is the one cell of each shape where row plus
 column is greatest.  Bias the coin the other way and the theorem holds
-for any of the four corners.  \Cref{sec:computer} shows that for
-arbitrary shapes nothing but a corner will do.
+for any of the four corners.  \Cref{sec:computer} shows that without some
+such condition the guarantee is lost.
 
 \paragraph{Building the program.}
 As it stands the proof shows that a program exists and names none.  It
@@ -317,22 +324,34 @@ Step~4 shows that, for programs of a suitable length, the expected
 number of Picobots away from home at the end is less than one.  Now fix
 the letters one at a time.  With the first few fixed and the rest still
 random, that expectation is an average, over the next letter, of what
-it would become; so some next letter does not raise it.  Choose such a
-letter, and go on.  When every letter is fixed nothing is random, the
+it would become; so some next letter does not raise it.  Choose a
+letter that makes it smallest, and go on.  When every letter is fixed nothing is random, the
 ``expected'' number away is simply the number away, and it is a whole
 number that is still less than one.  It is zero.
-The rule and the proof that it works are checked in Lean
-(\lean{any\_number\_greedy}, \cref{sec:lean}).
 
-The expectation is easy to compute: it is a sum over the Picobots, and
-each term is that Picobot's chance of ending at home, worked out in its
-own shape by stepping backwards from the end of the program.  No
+All of this is done beforehand, by whoever writes the program, working
+through every start in advance.  The finished program is still a fixed
+list of letters, and the Picobots that run it are as blind as ever.
+
+Two rules of this kind are in the repository, and they are not the same
+rule.  The Python chooses a letter that makes the expectation smallest.
+Lean checks a threshold variant: take the first letter that keeps the
+expectation below one, which may raise it (\lean{any\_number\_greedy},
+\cref{sec:lean}).  Both end the same way, with a whole number below
+one.
+
+The expectation is easy to compute.  It is a sum over the Picobots, and
+each term is that Picobot's chance of ending \emph{away} from home: one
+minus its chance of ending at home, which is worked out in its own
+shape by stepping backwards from the end of the program.  No
 combined maze is ever built, and the letters need not all have the same
 bias, only to be independent.  For the four mazes of \cref{fig:four}
 and all 28 starts, a schedule whose bias rises in four stages from 3 to
-100 starts with an expectation of 0.44, and the rule then writes out a
-program of 67{,}200 letters, which does take all 28 home
-(\texttt{derandomize.py}).
+100 starts with an expectation computed as 0.44, and the rule then writes
+out a program of 67{,}200 letters (\texttt{derandomize.py}).  The
+expectation is computed in floating point, so the certificate for that
+particular program is not the 0.44 but the replay: run from each of the
+28 starts, it ends at home.
 
 \paragraph{What it does not give.}
 A program you would want to type.  Compare 67{,}200 letters with the 11
@@ -364,7 +383,7 @@ any route home from $y$.
 
 A route home must make up the $\dist(y)$ rows and columns between $y$
 and the corner, and every northward or westward step has to be paid back
-by a southward or eastward one.  So a route with $\nu$ such steps has
+by a southward or eastward one.  So a route on which the Picobot never bumps, with $\nu$ such steps, has
 $\dist(y) + 2\nu$ steps in all, and $\nu(y)$ counts the detours that
 $y$'s shape forces on it.  A cell has $\nu = 0$ exactly when it can get
 home going only south and east.
@@ -407,11 +426,13 @@ finitely many rounds the Picobot knocked off the corner is knocked
 nowhere at all.
 \end{proof}
 
-For example, on two random mazes of eight-by-eight rooms the rounds
+The procedure is \texttt{two\_mazes.py} in the repository.  For
+example, on one pair of random mazes of eight-by-eight rooms the rounds
 needed 0, 18, 4 and 0 northward or westward letters, and the program
-was 71 letters long.  Of two thousand random pairs of that size, none
-needed more than four rounds.  The procedure is \texttt{two\_mazes.py}
-in the repository, and it runs instantly on mazes of any size.
+was 71 letters long (\texttt{two\_mazes.py 8 160}).  Of two thousand
+random pairs of that size, 183 needed one round, 1{,}645 two, 166 three
+and 6 four (\texttt{two\_mazes.py --trials 2000 8 0}).  On a pair of
+mazes of a hundred by a hundred rooms it took a twentieth of a second.
 
 \paragraph{Why this does not settle three.}
 With three Picobots, while two of them take turns the third is carried
@@ -473,15 +494,18 @@ least 25 letters.  For the four mazes of \cref{fig:four} the shortest
 universal program is known exactly: two searches, written separately,
 agree that it has 11 letters, and \pr{NNEESWWSSEE} is one.
 
-\paragraph{Nothing but a corner.}
-Suppose the destination $t$ is not a corner, so that some shape has a
-cell to its west and some shape a cell to its east.  Take the two-cell
+\paragraph{Without the corner.}
+Suppose the shared destination $t$ may have cells on both sides of it:
+some shape has a cell to its west and some shape a cell to its east.  Take the two-cell
 shapes $\{t, t{+}\pr{W}\}$ and $\{t, t{+}\pr{E}\}$, with a Picobot on
 $t{+}\pr{W}$ in the first and on $t$ in the second.  The second shape is
 the first moved one cell east, Picobot and all, so the two move in step
 for ever, one cell apart, and are never both on $t$.  The same works
-north and south.  So among arbitrary shapes the theorem holds for a
-shared destination only when it is a corner.
+north and south.  So without a condition like the common corner, a
+shared destination need not admit a common program.  This shows that
+the guarantee is lost, not that every such family fails: three cells in
+a row with the middle one as destination are brought home from all
+three starts by \pr{EEW}.
 
 For mazes that must fill a fixed grid of rooms this little example is
 not available, but the effect is the same.  In the trials that led to
@@ -492,23 +516,32 @@ other than the corner often had no program at all.
 The same picture explains the form the corner-fixing programs take.
 Given a Picobot on a cell $x$ of a shape, cut out the part of the shape
 that lies in $x$'s row or north of it, and in $x$'s column or west of
-it, and slide it so that $x$ lands on the corner.  Among arbitrary
-shapes that is another member of the family, and its ghost copies the Picobot move for move until the
+it, and slide it so that $x$ lands on the corner.  Suppose the family
+contains that shape, as the family of all shapes in a square does and a
+family of mazes need not.  Then its ghost copies the Picobot move for
+move until the
 Picobot steps south or east out of that quadrant, a step the ghost
-cannot copy because it is against the edge.  So there a corner-fixing
+cannot copy because it is against the edge.  So in such a family a corner-fixing
 program can never leave a Picobot anywhere new unless, at some point,
 the Picobot makes such a step.  Progress is always a step out of one's
 own quadrant, and the edge is what turns it into progress.
 
 \section{Checked by machine}\label{sec:lean}
 
-Everything in \cref{sec:proof,sec:two} has been checked by a proof
-assistant, Lean~4, with its mathematical library Mathlib.  A proof
-assistant does not find proofs.  It reads one, written out in full, and
-refuses it unless every step follows.  What it cannot do is tell
-whether the statement proved is the statement meant.  So this section
-says exactly what the statements are, and where the checked proof
-departs from the one told above.
+The central results of \cref{sec:proof,sec:two} have been formalized
+in a proof assistant, Lean~4, with its mathematical library Mathlib:
+the existence theorems, the displacement lemma, a whole-number form of
+each bound that \cref{sec:proof} states as a chance, and one form of
+the rule that builds the program.  The table below gives the exact
+correspondence, and the paragraphs after it say what was left out.
+
+In Lean a proof is written as steps, some of them calls to automatic
+procedures that search for a small argument and may fail.  Whatever
+they produce, a small fixed core of the system then checks the
+resulting proof in full, and refuses it if any step does not follow.
+What no part of it can do is tell whether the statement proved is the
+statement meant.  So this section says exactly what the statements
+are, and where the checked proof departs from the one told above.
 
 \paragraph{The model, as Lean has it.}
 A cell is a pair of natural numbers $(a, b)$: $a$ rows north and $b$
@@ -581,8 +614,11 @@ not prove that fewer than $|Y|$ letters suffice, and does not need to.
 It looks at the Picobot only at the ends of blocks, and where
 \cref{sec:proof} speaks of the first moment it touches the corner,
 Lean has an induction over the blocks: after $k$ blocks the weight
-that leaves it away from home is at most a part that shrinks with
-$\rho$ and a part that shrinks with $k$.
+that leaves it away from home, \emph{as a share of the weight of all
+programs of that length}, is at most a part that shrinks with $\rho$
+and a part that shrinks with $k$.  With $B = (2 + 2\rho)^n$ the weight
+of one block, the share is at most $|Y|/\rho + ((B-1)/B)^k$; Lean
+states the same thing multiplied out, in whole numbers.
 \item \emph{Step 4.}  Lean takes $\rho$ to be two more than the total
 number of cells in the Picobots' shapes, and a number of blocks given
 by Bernoulli's inequality.  It concludes that the programs leaving
@@ -601,15 +637,25 @@ remark that any of the four corners will do; that a maze of rooms and
 corridors is a shape; and the numbers in \cref{sec:computer}, which
 come from programs with tests and not from proofs.  For \cref{thm:two},
 Lean checks that the program exists.  The procedure that finds it is
-the Python of \cref{sec:two}.  The program-building rule of \cref{sec:proof} is checked in this
-form: Lean defines the rule (\lean{greedy}: take the first of
-\pr{N}, \pr{S}, \pr{W}, \pr{E} after which the weight of the bad
-programs that remain still falls short of the weight of all that
-remain) and proves that, for some bias and some length, the program it
-writes takes every Picobot home (\lean{any\_number\_greedy}).  Lean
-does not name the bias and the length beyond showing they exist, it
-uses one bias throughout where the Python of \cref{sec:proof} lets the
-bias rise, and that Python is tested, not proved.
+the Python of \cref{sec:two}.  
+
+The program-building rule is checked in the \emph{threshold} form
+that \cref{sec:proof} mentions.  Lean's rule,
+\lean{greedy}, takes the first of \pr{N}, \pr{S}, \pr{W}, \pr{E} after
+which the expected number away is still below one: that is, after which
+the bad programs that remain weigh less than all that remain.  The
+Python takes the letter that makes the expectation smallest, which in
+particular does not raise it.  Both keep it below one to the end, where it is a
+whole number and so is zero; but they can choose different letters, and
+Lean's may let the expectation rise on the way.  In the two-cell shape
+with one cell west of the corner, starting on that cell, with $\rho = 2$
+and two letters, the expectation begins at $1/2$; Lean's rule takes
+\pr{N}, after which it is $2/3$, and then \pr{E}, and arrives.  Lean
+proves that for some bias and some length the program its rule writes
+takes every Picobot home (\lean{any\_number\_greedy}).  It does not
+name the bias and the length beyond showing they exist, it uses one
+bias throughout where the Python lets the bias rise, and the Python is
+tested, not proved.
 
 \paragraph{Why believe the check.}
 The two headline theorems depend on Lean's three standard axioms and
@@ -618,9 +664,12 @@ both, and the repository records the report.  Before trusting a clean
 result I broke the files on purpose: a false example, the displacement
 lemma claimed with one letter too few, a bias one too small, and a
 false version of the balance.  Each was refused.  The definitions were
-then read against the prose by a second reader.  The files are short,
-\lean{TwoMazes.lean} imports nothing, and
-\lean{lake build} rebuilds everything.
+then read against the prose by a second reader, and both files were
+read whole, proofs included, by a third, who rebuilt them in a clone of
+her own and had Lean refuse a false claim of hers.  The files are
+short, \lean{TwoMazes.lean} imports nothing, and \lean{make lean}
+fetches Mathlib's prebuilt files, builds the two files and compares the
+axiom report.
 
 \section{A lemma that failed, and what is not known}\label{sec:failed}
 
@@ -683,7 +732,9 @@ of their paper concerns short solving sequences: NP-completeness of
 deciding whether a given set of mazes has one of at most a given
 length, a cubic upper bound by the probabilistic method, and
 algorithms that find, for example, a sequence of 29 moves solving every
-feasible $4 \times 4$ maze, against a lower bound of 27.  Their
+feasible $4 \times 4$ maze, against a lower bound of 27.  (Their sizes
+count cells.  A maze on three-by-three rooms, in this paper, has
+doorway cells as well and lives in a square of five by five.)  Their
 Theorem~5, on perfect sequences, is the result retold here.  They also
 point out the connection with synchronizing sequences of
 automata~\cite{hennie}, and remark that those ``allow arbitrary start

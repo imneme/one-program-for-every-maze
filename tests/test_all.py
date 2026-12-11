@@ -148,5 +148,27 @@ class Derandomize(unittest.TestCase):
         self.assertTrue(any(run(m, cell, program) != corner(m) for m in self.mazes for cell in m))
 
 
+class Balance(unittest.TestCase):
+    """The balance identity, and a control: with the wrong weights it must visibly fail."""
+
+    def setUp(self):
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest("numpy not installed")
+
+    def test_balance_and_a_wrong_weight(self):
+        import numpy as np
+        from balance import chain
+        for shape in all_bare_shapes(3)[::7]:
+            P, weight, home = chain(shape, 5.0)
+            flow = weight[:, None] * P
+            self.assertLess(float(np.abs(flow - flow.T).max()), 1e-12)
+            if len(shape) > 1:
+                _, wrong, _ = chain(shape, 6.0)                     # weights for a different bias
+                bad = wrong[:, None] * P
+                self.assertGreater(float(np.abs(bad - bad.T).max()), 1e-6)
+
+
 if __name__ == "__main__":
     unittest.main()
