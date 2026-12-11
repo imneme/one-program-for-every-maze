@@ -15,7 +15,7 @@ test:
 check:
 	cd code && $(PYTHON) check_universal.py && $(PYTHON) check_universal.py 3 ../data/universal-3x3-short.txt \
 	  && $(PYTHON) check_universal.py 3 ../data/universal-3x3-101.txt \
-	  && $(PYTHON) balance.py && $(PYTHON) two_mazes.py && $(PYTHON) derandomize.py mazes 2
+	  && $(PYTHON) balance.py && $(PYTHON) two_mazes.py && $(PYTHON) derandomize.py mazes 2 && $(PYTHON) lower_bound.py
 
 tables:
 	cd code && { $(PYTHON) exhaustive.py mazes 2; $(PYTHON) exhaustive.py mazes 3; \

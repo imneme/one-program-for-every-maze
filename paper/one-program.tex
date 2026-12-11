@@ -498,8 +498,11 @@ WNNEESSEENNNNEESSEESWWSSEESWWSSEE
 From any of the 3{,}264 starting cells, in any of the 192 mazes, this
 ends in the bottom-right room.  It does the same in all 431 mazes when
 loops are allowed.  No letter can be deleted from it, but nobody claims
-it is shortest; all I know is that any such program has at least 25
-letters.  For the four mazes of \cref{fig:four} the shortest universal
+it is shortest.  From the other side, Tamsin found four Picobots, each
+in a different one of the 192 mazes, that cannot be brought home
+together in fewer than 42 letters: a search over the positions of just
+those four settles it (\texttt{lower\_bound.py}).  Every universal
+program must serve those four, so none has fewer than 42 letters.  For the four mazes of \cref{fig:four} the shortest universal
 program is known exactly: two searches, written separately, agree that
 it has 11 letters, and \pr{NNEESWWSSEE} is one.
 
@@ -722,7 +725,7 @@ new Picobot to that cell, run the program, then go south and east,
 which moves nobody off a corner.  Whether a universal program for the
 mazes so far can always be found that does this is the same difficulty
 in other words, and is not progress.
-\item \textbf{How long the program must be.}  Between 25 and 101
+\item \textbf{How long the program must be.}  Between 42 and 101
 letters for the mazes on three-by-three rooms is a wide gap, and I know
 of no bound polynomial in the size of the mazes for a program that ends
 at home.  For the easier task of merely \emph{visiting} the goal,
@@ -791,7 +794,7 @@ she independently regenerated the 192 mazes, replayed my 138-letter
 program from every start, tried every single deletion, and reproduced
 the 11-letter optimum by a search of her own.  After the paper was
 first released she found the 101-letter program of
-\cref{sec:computer}.
+\cref{sec:computer}, and then the four Picobots that need 42.
 
 The theorem, as said above, is Funke, Nusser and Storandt's.  The
 conjecture, the proofs in \cref{sec:two}, the finite-time form of the

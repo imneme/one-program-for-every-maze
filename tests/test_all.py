@@ -181,5 +181,19 @@ class Balance(unittest.TestCase):
                 self.assertGreater(float(np.abs(bad - bad.T).max()), 1e-6)
 
 
+class LowerBound(unittest.TestCase):
+    def test_four_picobots_need_42(self):
+        from lower_bound import shortest_together, the_four
+        mazes, starts = the_four()
+        every = set(all_perfect_mazes(3))
+        self.assertTrue(all(m in every for m in mazes) and len(set(mazes)) == 4)
+        fewest, program, _ = shortest_together(mazes, starts)
+        self.assertEqual(fewest, 42)
+        self.assertTrue(all(run(m, s, program) == corner(m) for m, s in zip(mazes, starts)))
+        self.assertLess(shortest_together(mazes[1:], starts[1:])[0], 42)     # all four are needed
+        best = program_from("universal-3x3-101.txt")
+        self.assertTrue(all(run(m, s, best) == corner(m) for m, s in zip(mazes, starts)))
+
+
 if __name__ == "__main__":
     unittest.main()

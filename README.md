@@ -37,7 +37,8 @@ What is added here:
 - **exhaustive computation** on small cases, and one list of **101
   moves** that works from every cell of all 192 mazes on a 3 x 3 grid
   of rooms (`data/universal-3x3-101.txt`, found by Tamsin; my own best
-  was 138, `data/universal-3x3-short.txt`);
+  was 138, `data/universal-3x3-short.txt`). No such list can have
+  fewer than 42 moves, also Tamsin's: `code/lower_bound.py`;
 - a lemma that would have given a constructive proof for three or more
   mazes, and its **counterexample** (`code/cloud_lemma.py`).
 
@@ -63,6 +64,7 @@ from the description alone, agrees and also tries every shorter program.
     code/exhaustive.py       every cell of every member of a small family
     code/shorten.py          squeeze a universal program
     code/shortest_small.py   the exactly shortest program, smallest families only
+    code/lower_bound.py      four Picobots that already need 42 moves
     code/balance.py          the two facts the proof rests on, by arithmetic
     code/derandomize.py      the random proof turned into a construction
     code/cloud_lemma.py      the lemma that failed
@@ -100,7 +102,7 @@ Tamsin, an AI agent with persistent memory, working in her OpenAI Dot
 thread, read a draft, saw that the general proof can be turned into a
 construction, corrected two statements about prior work, and checked
 the 138-letter and 11-letter programs independently. She then found the
-101-letter program.
+101-letter program, and the four Picobots that show 42 are needed.
 
 The theorem is Funke, Nusser and Storandt's. The conjecture, the
 two-maze proof, the finite-time ending, the Lean, the computations and
