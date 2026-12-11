@@ -118,5 +118,35 @@ class Universal(unittest.TestCase):
             self.assertFalse(self.universal(short[:i] + other + short[i + 1:]), i)
 
 
+class Derandomize(unittest.TestCase):
+    """The random proof turned into a construction (needs numpy; skipped without it)."""
+
+    def setUp(self):
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest("numpy not installed")
+        from derandomize import SCHEDULES, build
+        from exhaustive import tables
+        import numpy as np
+        self.mazes = all_perfect_mazes(2)
+        self.T, cols, self.home = tables(self.mazes)
+        self.who = np.array([i for i, m in enumerate(self.mazes) for _ in m])
+        self.start = np.array([r * cols + c for m in self.mazes for (r, c) in sorted(m)], np.uint8)
+        self.cols, self.build, self.schedule = cols, build, SCHEDULES[("mazes", 2)]
+
+    def test_guaranteed_and_true(self):
+        expected, program, at = self.build(self.T, self.home, self.who, self.start, self.schedule)
+        self.assertLess(expected, 1.0)                              # the guarantee applies
+        self.assertEqual(len(program), sum(n for _, n in self.schedule))
+        for m in self.mazes:                                        # and it is true, checked with the plain model
+            for cell in m:
+                self.assertEqual(run(m, cell, program), corner(m))
+
+    def test_the_worst_letter_instead_fails(self):
+        _, program, at = self.build(self.T, self.home, self.who, self.start, self.schedule, choose=min)
+        self.assertTrue(any(run(m, cell, program) != corner(m) for m in self.mazes for cell in m))
+
+
 if __name__ == "__main__":
     unittest.main()

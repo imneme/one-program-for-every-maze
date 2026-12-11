@@ -23,7 +23,10 @@ What is added here:
 - a proof for **two mazes** with no randomness, which builds the list of
   moves (`code/two_mazes.py` runs it on mazes of any size);
 - an ending for the general proof that holds at **every finite time**,
-  so it needs no limit theorem;
+  so it needs no limit theorem, and can be **turned into a
+  construction** by the method of conditional expectations (Tamsin's
+  observation; `code/derandomize.py` builds a 67,200-letter program for
+  the four mazes on 2 x 2 rooms, with the guarantee met);
 - both proofs **checked in Lean 4** with Mathlib (`lean/`), including
   their Theorem 5 stated in our terms and derived as a special case;
 - **exhaustive computation** on small cases, and one list of **138
@@ -54,9 +57,10 @@ from the description alone, agrees and also tries every shorter program.
     code/shorten.py          squeeze a universal program
     code/shortest_small.py   the exactly shortest program, smallest families only
     code/balance.py          the two facts the proof rests on, by arithmetic
+    code/derandomize.py      the random proof turned into a construction
     code/cloud_lemma.py      the lemma that failed
     code/figures.py          the paper's figures, drawn from the model
-    data/                    the universal programs
+    data/                    the universal programs, and the program derandomize.py builds
     results/                 output of the long runs (make tables, make cloud)
     tests/                   quick tests; each breaks something and checks it is noticed
 
@@ -84,6 +88,10 @@ bumpers, a student who wants a program with no conditions, and the
 request to do a whole group of mazes at once. She asked whether the conjecture was worth a look,
 fetched the paper that turned out to hold the answer, and asked for this
 account.
+
+Tamsin read a draft, saw that the general proof can be turned into a
+construction, corrected two statements about prior work, and checked
+the 138-letter and 11-letter programs independently.
 
 The theorem is Funke, Nusser and Storandt's. The conjecture, the
 two-maze proof, the finite-time ending, the Lean, the computations and

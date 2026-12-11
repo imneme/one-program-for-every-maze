@@ -50,13 +50,14 @@ theorem of Funke, Nusser and Storandt (2017), proved with a random walk,
 and their argument covers every start.  This paper is an account of
 that theorem written to be followed by someone meeting it for the first
 time, together with what I can add to it.  The additions are a proof for
-two mazes that needs no randomness and builds the list of moves; a
-finish for the general proof that holds at every finite time and so
-needs no limit theorem; proofs of both checked by machine in Lean; and
+two mazes that needs no randomness and builds the list of moves
+directly; a finish for the general proof that holds at every finite
+time, so that it needs no limit theorem and can itself be turned into a
+construction; proofs of both checked by machine in Lean; and
 exhaustive computation on small cases, including one list of 138 moves
 that works from every cell of all 192 mazes on a three-by-three grid of
-rooms.  It also records a lemma that I hoped would give a constructive
-proof for three or more mazes and that turned out to be false.
+rooms.  It also records a lemma that I hoped would give a direct
+construction for three or more mazes and that turned out to be false.
 \end{abstract}
 
 \section{A page of mazes}
@@ -306,10 +307,38 @@ column is greatest.  Bias the coin the other way and the theorem holds
 for any of the four corners.  \Cref{sec:computer} shows that for
 arbitrary shapes nothing but a corner will do.
 
+\paragraph{Building the program.}
+As it stands the proof shows that a program exists and names none.  It
+can be made to name one, by a standard device, the method of
+conditional expectations; that it applies here was pointed out to me by
+Tamsin, who read a draft.
+
+Step~4 shows that, for programs of a suitable length, the expected
+number of Picobots away from home at the end is less than one.  Now fix
+the letters one at a time.  With the first few fixed and the rest still
+random, that expectation is an average, over the next letter, of what
+it would become; so some next letter does not raise it.  Choose such a
+letter, and go on.  When every letter is fixed nothing is random, the
+``expected'' number away is simply the number away, and it is a whole
+number that is still less than one.  It is zero.
+
+The expectation is easy to compute: it is a sum over the Picobots, and
+each term is that Picobot's chance of ending at home, worked out in its
+own shape by stepping backwards from the end of the program.  No
+combined maze is ever built, and the letters need not all have the same
+bias, only to be independent.  For the four mazes of \cref{fig:four}
+and all 28 starts, a schedule whose bias rises in four stages from 3 to
+100 starts with an expectation of 0.44, and the rule then writes out a
+program of 67{,}200 letters, which does take all 28 home
+(\texttt{derandomize.py}).
+
 \paragraph{What it does not give.}
-A program you would want to type.  The bias $\rho$ it needs grows with
-the number of Picobots, and the length it needs grows much faster.  It
-shows that a program exists and says nothing about a good one.
+A program you would want to type.  Compare 67{,}200 letters with the 11
+of \cref{sec:computer}.  The length the guarantee needs grows very
+fast with the number and size of the mazes; for the 192 mazes on
+three-by-three rooms I have no schedule that meets it, and when the
+same rule is run there without the guarantee it leaves 137 Picobots
+away from home.
 
 \paragraph{How this differs from the original.}
 Funke, Nusser and Storandt choose their probabilities so that the
@@ -322,8 +351,8 @@ check by machine (\cref{sec:lean}).
 
 \section{Two mazes, by taking turns}\label{sec:two}
 
-For two Picobots there is a proof with no chance in it, and it builds
-the program.
+For two Picobots there is a proof with no chance in it at all, and it
+builds a short program directly.
 
 \begin{definition}
 For a cell $y$ of a shape from which the corner can be reached, let
@@ -593,7 +622,8 @@ route.  Each ghost, by \cref{lem:disp}, could get home alone with at
 most $i - 1$ such letters.  Suppose the whole cloud could be sent home
 by one program with at most $i$.  Then the Picobot, knocked off the
 corner by that program, would have $\nu \le i - 1$, and induction on
-$\nu$ would prove the theorem, constructively.
+$\nu$ would prove the theorem by a direct construction, with programs
+of modest length.
 
 \begin{quote}
 \textbf{Cloud lemma (false).}  The cloud of a program with $j$ letters
@@ -613,22 +643,25 @@ fails for arbitrary shapes too once the square is that large.
 
 So the following are open, as far as I know.
 \begin{itemize}
-\item \textbf{A proof that builds the program} for three or more mazes.
-\Cref{thm:two} does it for two.  For more, the Lean development has a
-reduction (\lean{Two.add\_a\_maze}).  Suppose one program takes every cell
-of every maze so far home, and a new maze is added.  It would be enough
-for that program to carry \emph{some} cell of the new maze to a place
-from which south and east alone lead home: drive the new Picobot to
-that cell, run the program, then go south and east, which moves nobody
-off a corner.  Whether a universal program for the mazes so far can
-always be found that does this is the same difficulty in other words,
-and is not progress.
+\item \textbf{A practical construction} for three or more mazes.
+\Cref{thm:two} gives one for two.  \Cref{sec:proof} gives one for any
+number, but of a length nobody could use.  Is there a direct
+construction, in the manner of \cref{thm:two}?  The Lean development
+has a reduction (\lean{Two.add\_a\_maze}).  Suppose one program takes
+every cell of every maze so far home, and a new maze is added.  It
+would be enough for that program to carry \emph{some} cell of the new
+maze to a place from which south and east alone lead home: drive the
+new Picobot to that cell, run the program, then go south and east,
+which moves nobody off a corner.  Whether a universal program for the
+mazes so far can always be found that does this is the same difficulty
+in other words, and is not progress.
 \item \textbf{How long the program must be.}  Between 25 and 138
-letters for the mazes on three-by-three rooms is a wide gap.
-Funke, Nusser and Storandt show that finding a shortest sequence for a
-given set of mazes is NP-complete, and for the easier task of merely
-visiting the goal they prove a bound cubic in the number of cells.  I
-know of no polynomial bound for ending there.
+letters for the mazes on three-by-three rooms is a wide gap, and I know
+of no bound polynomial in the size of the mazes for a program that ends
+at home.  For the easier task of merely \emph{visiting} the goal,
+Funke, Nusser and Storandt prove a bound cubic in the number of cells,
+and show that deciding whether a sequence of at most a given length
+visits the goal in every maze of a given set is NP-complete.
 \end{itemize}
 
 \section{Related work}\label{sec:related}
@@ -637,16 +670,19 @@ know of no polynomial bound for ending there.
 Funke, Nusser and Storandt~\cite{fns} study exactly this robot.  A
 sequence \emph{solves} a maze, in their terms, if the robot visits the
 goal at some point, and is \emph{perfect} if it also ends there.  Most
-of their paper concerns short solving sequences: NP-completeness for a
-given set of mazes, a cubic upper bound by the probabilistic method, and
+of their paper concerns short solving sequences: NP-completeness of
+deciding whether a given set of mazes has one of at most a given
+length, a cubic upper bound by the probabilistic method, and
 algorithms that find, for example, a sequence of 29 moves solving every
 feasible $4 \times 4$ maze, against a lower bound of 27.  Their
 Theorem~5, on perfect sequences, is the result retold here.  They also
 point out the connection with synchronizing sequences of
 automata~\cite{hennie}, and remark that those ``allow arbitrary start
 states (and not only the upper left corner)''.  \Cref{cor:universal}
-is that stronger kind of sequence, for the disjoint union of the mazes
-with the goals as targets.
+has that feature, every start, but its program is not literally a
+synchronizing sequence for the mazes taken together: Picobots in
+different mazes can never be brought to the same state.  It resets each
+maze to its own goal.
 
 To read their paper beside this one, a change of names is needed.
 Their grid has the start at the upper left and the goal at the lower
@@ -677,6 +713,13 @@ with no conditions, and the request to do a whole group at once.  She
 asked whether the conjecture was worth a look,
 fetched the paper that turned out to hold the answer, and asked for
 this account to be written so that it could be followed.
+
+Tamsin read a draft and improved the paper in three ways.  She saw that
+the proof of \cref{sec:proof} can be turned into a construction, and
+tried it; she corrected two statements of mine about prior work; and
+she independently regenerated the 192 mazes, replayed the 138-letter
+program from every start, tried every single deletion, and reproduced
+the 11-letter optimum by a search of her own.
 
 The theorem, as said above, is Funke, Nusser and Storandt's.  The
 conjecture, the proofs in \cref{sec:two}, the finite-time form of the
