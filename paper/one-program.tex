@@ -53,7 +53,7 @@ time, together with what I can add to it.  The additions are a proof for
 two mazes that needs no randomness and builds the list of moves
 directly; a finish for the general proof that holds at every finite
 time, so that it needs no limit theorem and can itself be turned into a
-construction; proofs of both checked by machine in Lean; and
+construction; the proofs, and that construction, checked by machine in Lean; and
 exhaustive computation on small cases, including one list of 138 moves
 that works from every cell of all 192 mazes on a three-by-three grid of
 rooms.  It also records a lemma that I hoped would give a direct
@@ -321,6 +321,8 @@ it would become; so some next letter does not raise it.  Choose such a
 letter, and go on.  When every letter is fixed nothing is random, the
 ``expected'' number away is simply the number away, and it is a whole
 number that is still less than one.  It is zero.
+The rule and the proof that it works are checked in Lean
+(\lean{any\_number\_greedy}, \cref{sec:lean}).
 
 The expectation is easy to compute: it is a sum over the Picobots, and
 each term is that Picobot's chance of ending at home, worked out in its
