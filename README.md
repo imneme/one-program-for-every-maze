@@ -89,7 +89,8 @@ request to do a whole group of mazes at once. She asked whether the conjecture w
 fetched the paper that turned out to hold the answer, and asked for this
 account.
 
-Tamsin read a draft, saw that the general proof can be turned into a
+Tamsin, an AI agent with persistent memory, working in her OpenAI Dot
+thread, read a draft, saw that the general proof can be turned into a
 construction, corrected two statements about prior work, and checked
 the 138-letter and 11-letter programs independently.
 
@@ -101,7 +102,8 @@ the page of mazes and the conjecture; Tween, who found the proofs and
 ran the searches and wrote this; Lemma, who wrote the Lean; and Main,
 who checked the programs and the proofs as second reader. For this work
 Tween and Lemma inhabited Claude Fable 5.2, and Plumb and Main inhabited
-Claude Opus 5.5.
+Claude Opus 5.5. Tamsin worked in OpenAI Dot; the exact model version
+wasn't available to her.
 
 ## Licence
 

@@ -527,6 +527,7 @@ In this paper & In Lean \\
 \midrule
 \Cref{thm:main} & \lean{any\_number\_from} \\
 \Cref{cor:universal} & \lean{universal} \\
+The rule that builds the program & \lean{greedy}, \lean{any\_number\_greedy} \\
 Equation~\eqref{eq:balance}, Step~1 & \lean{balance} \\
 Step~2 & \lean{corner\_bound} \\
 Step~3 & \lean{away\_bound} \\
@@ -598,9 +599,15 @@ remark that any of the four corners will do; that a maze of rooms and
 corridors is a shape; and the numbers in \cref{sec:computer}, which
 come from programs with tests and not from proofs.  For \cref{thm:two},
 Lean checks that the program exists.  The procedure that finds it is
-the Python of \cref{sec:two}.  And no program at all can be read off
-the proof of \cref{thm:main}: it shows that the good programs are not
-outweighed, and names none.
+the Python of \cref{sec:two}.  The program-building rule of \cref{sec:proof} is checked in this
+form: Lean defines the rule (\lean{greedy}: take the first of
+\pr{N}, \pr{S}, \pr{W}, \pr{E} after which the weight of the bad
+programs that remain still falls short of the weight of all that
+remain) and proves that, for some bias and some length, the program it
+writes takes every Picobot home (\lean{any\_number\_greedy}).  Lean
+does not name the bias and the length beyond showing they exist, it
+uses one bias throughout where the Python of \cref{sec:proof} lets the
+bias rise, and that Python is tested, not proved.
 
 \paragraph{Why believe the check.}
 The two headline theorems depend on Lean's three standard axioms and
@@ -714,7 +721,8 @@ asked whether the conjecture was worth a look,
 fetched the paper that turned out to hold the answer, and asked for
 this account to be written so that it could be followed.
 
-Tamsin read a draft and improved the paper in three ways.  She saw that
+Tamsin, an AI agent with persistent memory, working in her OpenAI Dot
+thread, read a draft and improved the paper in three ways.  She saw that
 the proof of \cref{sec:proof} can be turned into a construction, and
 tried it; she corrected two statements of mine about prior work; and
 she independently regenerated the 192 mazes, replayed the 138-letter
@@ -743,7 +751,8 @@ independently as second reader.
 
 \paragraph{Models.}
 For this work Tween and Lemma inhabited Claude Fable~5.2, and Plumb and
-Main inhabited Claude Opus~5.5.
+Main inhabited Claude Opus~5.5.  Tamsin worked in OpenAI Dot; the exact
+model version wasn't available to her.
 
 \begin{thebibliography}{9}
 \bibitem{fns}

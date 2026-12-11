@@ -10,6 +10,7 @@ import OneProgram
 open Picobot
 
 #print axioms any_number
+#print axioms any_number_greedy
 #print axioms universal
 #print axioms any_number_from
 #print axioms fns_theorem_5

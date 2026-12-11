@@ -126,6 +126,43 @@ theorem exists_of_cnt_lt (L : ℕ) (s : σ) (f : σ → ℕ)
   have := total_le_cnt st ρ L s f (fun w hw => Nat.one_le_iff_ne_zero.mpr (hne w hw))
   omega
 
+/-- **The rule that builds a program.** Choose the letters one at a time: take
+the first of N, S, W, E after which the count of what remains still falls
+short of the total weight of what remains. (Tamsin's observation: this is the
+method of conditional expectations, and `cnt` is what it needs.) It is a
+definition Lean can run, though for no length worth running. -/
+def greedy : ℕ → σ → (σ → ℕ) → List Dir
+  | 0, _, _ => []
+  | L + 1, s, f =>
+      if cnt st ρ L (st Dir.N s) f < (2 + 2 * ρ) ^ L then Dir.N :: greedy L (st Dir.N s) f
+      else if cnt st ρ L (st Dir.S s) f < (2 + 2 * ρ) ^ L then Dir.S :: greedy L (st Dir.S s) f
+      else if cnt st ρ L (st Dir.W s) f < (2 + 2 * ρ) ^ L then Dir.W :: greedy L (st Dir.W s) f
+      else Dir.E :: greedy L (st Dir.E s) f
+
+/-- If the count falls short of the total weight, the rule's program leaves
+`f` at 0. -/
+theorem greedy_good (hρ : 1 ≤ ρ) (L : ℕ) (s : σ) (f : σ → ℕ)
+    (h : cnt st ρ L s f < (2 + 2 * ρ) ^ L) :
+    f (runM st (greedy st ρ L s f) s) = 0 := by
+  induction L generalizing s with
+  | zero => simpa [cnt, greedy, runM] using h
+  | succ L ih =>
+    have hT : (2 + 2 * ρ) ^ (L + 1) = (2 + 2 * ρ) ^ L + ρ * (2 + 2 * ρ) ^ L
+        + (2 + 2 * ρ) ^ L + ρ * (2 + 2 * ρ) ^ L := by ring
+    simp only [cnt] at h
+    unfold greedy
+    by_cases hN : cnt st ρ L (st Dir.N s) f < (2 + 2 * ρ) ^ L
+    · simp only [hN, ite_true, runM]; exact ih _ hN
+    · by_cases hS : cnt st ρ L (st Dir.S s) f < (2 + 2 * ρ) ^ L
+      · simp only [hN, hS, ite_true, ite_false, runM]; exact ih _ hS
+      · by_cases hW : cnt st ρ L (st Dir.W s) f < (2 + 2 * ρ) ^ L
+        · simp only [hN, hS, hW, ite_true, ite_false, runM]; exact ih _ hW
+        · simp only [hN, hS, hW, ite_false, runM]
+          apply ih
+          have hS' := Nat.mul_le_mul_left ρ (Nat.le_of_not_lt hS)
+          have hE : ρ * cnt st ρ L (st Dir.E s) f < ρ * (2 + 2 * ρ) ^ L := by omega
+          exact Nat.lt_of_mul_lt_mul_left hE
+
 /-- The count only looks at `f` on states the machine can be in. -/
 theorem cnt_congr_on (P : σ → Prop) (hP : ∀ d s, P s → P (st d s))
     (L : ℕ) (s : σ) (hs : P s) (f g : σ → ℕ) (h : ∀ y, P y → f y = g y) :
@@ -527,13 +564,12 @@ def bigStep {κ : Type} (sh : κ → Finset Cell) (d : Dir) (s : κ → Cell) : 
 /-- How many tokens are off their corners. -/
 def bad {κ : Type} [Fintype κ] (s : κ → Cell) : ℕ := ∑ t, away (s t)
 
-/-- **Any number of mazes, one program.** Take finitely many tokens. Each is a
-Picobot on a cell of a finite shape in which every cell can get home. (Two
-tokens may share a shape.) Then one program takes every token to the corner
-of its shape at the same moment. -/
-theorem any_number {κ : Type} [Fintype κ] (sh : κ → Finset Cell) (start : κ → Cell)
+/-- **The count that makes it work.** For some bias `ρ` and some length `L`,
+the programs of length `L` that leave any token off its corner weigh less than
+all programs of length `L`. Everything after this is bookkeeping. -/
+theorem bad_count_small {κ : Type} [Fintype κ] (sh : κ → Finset Cell) (start : κ → Cell)
     (hstart : ∀ t, start t ∈ sh t) (hom : ∀ t, Homing (sh t)) :
-    ∃ w : List Dir, ∀ t, run (sh t) w (start t) = corner := by
+    ∃ ρ L : ℕ, 1 ≤ ρ ∧ cnt (bigStep sh) ρ L start bad < (2 + 2 * ρ) ^ L := by
   classical
   have h0 : ∀ t, corner ∈ sh t := by
     intro t
@@ -597,17 +633,36 @@ theorem any_number {κ : Type} [Fintype κ] (sh : κ → Finset Cell) (start : �
     have e : ρ * B ^ k = C * B ^ k + 2 * B ^ k := by rw [hρdef]; ring
     omega
   have hBk : (2 + 2 * ρ) ^ (k * n) = B ^ k := by rw [hB, pow_mul']
-  obtain ⟨w, _, hw⟩ := exists_of_cnt_lt (bigStep sh) ρ (k * n) start bad
-    (by rw [hBk]; exact Nat.lt_of_mul_lt_mul_left hlt)
-  refine ⟨w, fun t => ?_⟩
-  have hz : away (runM (bigStep sh) w start t) = 0 :=
+  exact ⟨ρ, k * n, hρ, by rw [hBk]; exact Nat.lt_of_mul_lt_mul_left hlt⟩
+
+/-- **Any number of mazes, and the rule builds the program.** For some bias
+and some length, the program the rule `greedy` writes takes every token to its
+corner at the same moment. -/
+theorem any_number_greedy {κ : Type} [Fintype κ] (sh : κ → Finset Cell) (start : κ → Cell)
+    (hstart : ∀ t, start t ∈ sh t) (hom : ∀ t, Homing (sh t)) :
+    ∃ ρ L : ℕ, ∀ t, run (sh t) (greedy (bigStep sh) ρ L start bad) (start t) = corner := by
+  obtain ⟨ρ, L, hρ, hlt⟩ := bad_count_small sh start hstart hom
+  refine ⟨ρ, L, fun t => ?_⟩
+  have hw := greedy_good (bigStep sh) ρ hρ L start bad hlt
+  have hz : away (runM (bigStep sh) (greedy (bigStep sh) ρ L start bad) start t) = 0 :=
     (Finset.sum_eq_zero_iff.mp hw) t (Finset.mem_univ t)
-  have hproj : runM (bigStep sh) w start t = run (sh t) w (start t) :=
-    runM_proj (bigStep sh) (step (sh t)) (fun s => s t) (fun d s => rfl) w start
+  have hproj : runM (bigStep sh) (greedy (bigStep sh) ρ L start bad) start t
+      = run (sh t) (greedy (bigStep sh) ρ L start bad) (start t) :=
+    runM_proj (bigStep sh) (step (sh t)) (fun s => s t) (fun d s => rfl) _ start
   rw [hproj] at hz
   unfold away at hz
   by_contra hne
   simp [hne] at hz
+
+/-- **Any number of mazes, one program.** Take finitely many tokens. Each is a
+Picobot on a cell of a finite shape in which every cell can get home. (Two
+tokens may share a shape.) Then one program takes every token to the corner
+of its shape at the same moment. -/
+theorem any_number {κ : Type} [Fintype κ] (sh : κ → Finset Cell) (start : κ → Cell)
+    (hstart : ∀ t, start t ∈ sh t) (hom : ∀ t, Homing (sh t)) :
+    ∃ w : List Dir, ∀ t, run (sh t) w (start t) = corner := by
+  obtain ⟨ρ, L, h⟩ := any_number_greedy sh start hstart hom
+  exact ⟨_, h⟩
 
 /-- **The universal program.** For any finite family of finite shapes in each
 of which every cell can get home, one program takes every cell of every shape

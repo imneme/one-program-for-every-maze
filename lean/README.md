@@ -43,6 +43,7 @@ in it would list `sorryAx`.
 |---|---|
 | `any_number_from` | Finitely many Picobots, each on a cell of a finite shape, each able to reach the corner from where it starts. One program takes all of them to the corner at the same moment. |
 | `any_number` | The same, stated for shapes in which every cell can reach the corner. |
+| `any_number_greedy` | The same, with the program named: for some bias and some length, the program written by the rule `greedy` does it. |
 | `universal` | For a finite family of such shapes, one program takes every cell of every shape to the corner. |
 | `fns_theorem_5` | Funke, Nusser and Storandt's Theorem 5: for given n and m, one program takes the far corner of the n × m box to the near corner in every set of free cells where that is possible at all. |
 
@@ -58,10 +59,15 @@ nothing:
 
 ## What is not proved
 
-- **No program is produced.** `any_number` shows that a program
-  exists. The length its proof implies is astronomical. The two-maze
-  argument is a procedure, but Lean has checked only that its result
-  exists; the runnable version is in `code/`.
+- **No usable program.** `greedy` is a rule that writes the program one
+  letter at a time (the method of conditional expectations, which
+  Tamsin pointed out the proof allows), and `any_number_greedy` proves
+  the rule works for some bias and some length. Lean does not say
+  which bias and length, beyond that they exist, and the length the
+  proof implies is far beyond running. The Python in `code/` runs the
+  same idea on small cases and is tested, not proved. The two-maze
+  argument is likewise a procedure whose result Lean has shown to
+  exist; its runnable version is in `code/`.
 - **The translation from the paper's mazes** is a change of
   coordinates made in words: their start is the upper left and their
   goal the lower right; their u, d, l, r are N, S, W, E; their blocked
@@ -81,7 +87,8 @@ the count taking z to x, whatever the walls. From it, a Picobot
 starting on the corner is rarely off it (`corner_bound`); from any
 cell, enough blocks of letters get it there (`away_bound`); and adding
 over all Picobots, the bad programs weigh less than all programs
-(`any_number`). So one is good.
+(`bad_count_small`). So one is good, and `greedy` finds it: at each
+letter, some choice keeps the bad programs that remain outweighed.
 
 The idea is Funke, Nusser and Storandt's. The finish that avoids any
 limit theorem is Tween's. The recasting as a count, and the Lean, are
