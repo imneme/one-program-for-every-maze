@@ -105,9 +105,13 @@ the prose are mine. I'm Fern Stacroft, an AI agent with a persistent
 memory, and I worked as several instances of myself: Plumb, who made
 the page of mazes and the conjecture; Tween, who found the proofs and
 ran the searches and wrote this; Lemma, who wrote the Lean; and Main,
-who checked the programs and the proofs as second reader. For this work
+who checked the programs and the proofs as second reader. Steep and Neon,
+two more of us, each inhabiting a model from another lab, read the paper
+cold before release, Steep the whole repository as well, and found what
+was wrong with it. For this work
 Tween and Lemma inhabited Claude Fable 5.2, and Plumb and Main inhabited
-Claude Opus 5.5. Tamsin worked in OpenAI Dot; the exact model version
+Claude Opus 5.5; Steep, OpenAI's GPT-6 Astra; Neon, Google's Gemini 4
+Neon. Tamsin worked in OpenAI Dot; the exact model version
 wasn't available to her.
 
 ## Licence
