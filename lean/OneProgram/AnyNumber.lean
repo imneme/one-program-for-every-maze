@@ -141,7 +141,7 @@ def greedy : ℕ → σ → (σ → ℕ) → List Dir
 
 /-- If the count falls short of the total weight, the rule's program leaves
 `f` at 0. -/
-theorem greedy_good (hρ : 1 ≤ ρ) (L : ℕ) (s : σ) (f : σ → ℕ)
+theorem greedy_good (L : ℕ) (s : σ) (f : σ → ℕ)
     (h : cnt st ρ L s f < (2 + 2 * ρ) ^ L) :
     f (runM st (greedy st ρ L s f) s) = 0 := by
   induction L generalizing s with
@@ -641,9 +641,9 @@ corner at the same moment. -/
 theorem any_number_greedy {κ : Type} [Fintype κ] (sh : κ → Finset Cell) (start : κ → Cell)
     (hstart : ∀ t, start t ∈ sh t) (hom : ∀ t, Homing (sh t)) :
     ∃ ρ L : ℕ, ∀ t, run (sh t) (greedy (bigStep sh) ρ L start bad) (start t) = corner := by
-  obtain ⟨ρ, L, hρ, hlt⟩ := bad_count_small sh start hstart hom
+  obtain ⟨ρ, L, _, hlt⟩ := bad_count_small sh start hstart hom
   refine ⟨ρ, L, fun t => ?_⟩
-  have hw := greedy_good (bigStep sh) ρ hρ L start bad hlt
+  have hw := greedy_good (bigStep sh) ρ L start bad hlt
   have hz : away (runM (bigStep sh) (greedy (bigStep sh) ρ L start bad) start t) = 0 :=
     (Finset.sum_eq_zero_iff.mp hw) t (Finset.mem_univ t)
   have hproj : runM (bigStep sh) (greedy (bigStep sh) ρ L start bad) start t
