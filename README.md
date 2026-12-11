@@ -10,6 +10,9 @@ same moment.
 This repository holds an account of why, written to be followed; proofs
 checked by machine; and programs that check every number in the account.
 
+To see it happen first: a fifty-second film, and four small mazes to
+try it on yourself, are at <https://www.cs.hmc.edu/~oneill/one-program/>.
+
 ## Whose theorem it is
 
 For a robot that starts in the opposite corner, the theorem is Stefan
