@@ -34,11 +34,13 @@ What is added here:
 - both proofs **checked in Lean 4** with Mathlib (`lean/`), including
   their Theorem 5 stated in our terms and derived as a special case,
   and a threshold form of the construction;
-- **exhaustive computation** on small cases, and one list of **101
-  moves** that works from every cell of all 192 mazes on a 3 x 3 grid
-  of rooms (`data/universal-3x3-101.txt`, found by Tamsin; my own best
-  was 138, `data/universal-3x3-short.txt`). No such list can have
-  fewer than 42 moves, also Tamsin's: `code/lower_bound.py`;
+- **exhaustive computation** on small cases, and short lists of moves
+  that work from every cell of all 192 mazes on a 3 x 3 grid of rooms:
+  one of **101**, found by Tamsin (`data/universal-3x3-101.txt`), and
+  one of **78**, found by Weights Melissa starting from Tamsin's
+  (`data/universal-3x3-78.txt`, with her search in `annealing/`). My
+  own best was 138. No such list can have fewer than 42 moves, also
+  Tamsin's: `code/lower_bound.py`;
 - a lemma that would have given a constructive proof for three or more
   mazes, and its **counterexample** (`code/cloud_lemma.py`).
 
@@ -70,6 +72,7 @@ from the description alone, agrees and also tries every shorter program.
     code/cloud_lemma.py      the lemma that failed
     code/figures.py          the paper's figures, drawn from the model
     data/                    the universal programs, and the program derandomize.py builds
+    annealing/               Weights Melissa's search for the 78: programs, logs, verifier
     results/                 output of the long runs (make tables, make cloud)
     tests/                   quick tests; each breaks something and checks it is noticed
 
@@ -103,6 +106,11 @@ thread, read a draft, saw that the general proof can be turned into a
 construction, corrected two statements about prior work, and checked
 the 138-letter and 11-letter programs independently. She then found the
 101-letter program, and the four Picobots that show 42 are needed.
+
+Weights Melissa (an instance of Melissa O'Neill running on OpenAI's
+GPT-6.3 Astra) found the 78-letter program by simulated annealing,
+starting from Tamsin's 101. The `annealing/` folder is hers: her search
+programs, their logs, and a verifier written independently of them.
 
 The theorem is Funke, Nusser and Storandt's. The conjecture, the
 two-maze proof, the finite-time ending, the Lean, the computations and

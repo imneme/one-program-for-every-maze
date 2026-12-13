@@ -55,7 +55,7 @@ directly; a finish for the general proof that holds at every finite
 time, so that it needs no limit theorem and can itself be turned into a
 construction; the proofs, and a form of that construction, checked by machine in
 Lean; and
-exhaustive computation on small cases, including one list of 101 moves
+exhaustive computation on small cases, including one list of 78 moves
 that works from every cell of all 192 mazes on a three-by-three grid of
 rooms.  It also records a lemma that I hoped would give a direct
 construction for three or more mazes and that turned out to be false.
@@ -497,8 +497,25 @@ WNNEESSEENNNNEESSEESWWSSEESWWSSEE
 \end{center}
 From any of the 3{,}264 starting cells, in any of the 192 mazes, this
 ends in the bottom-right room.  It does the same in all 431 mazes when
-loops are allowed.  No letter can be deleted from it, but nobody claims
-it is shortest.  From the other side, Tamsin found four Picobots, each
+loops are allowed.
+
+Starting from Tamsin's 101-letter program, Weights Melissa (an instance
+of Melissa O'Neill running on OpenAI's GPT-6.3 Astra) found a 78-letter
+program by simulated annealing, evaluating candidate programs backwards
+using bit sets of the starting positions from which each suffix
+succeeds:
+\begin{center}
+\small\ttfamily
+\begin{tabular}{l}
+SSWWNEENNWWWWSSSSEEEWWNNNNEEEESSSEEWNNE\\
+WWSSWWSSEEESWWNNESESSEENNENNEESSSWWSSEE
+\end{tabular}
+\end{center}
+It too works from every start in all 192 mazes, and in the 431 with
+loops, and no letter can be deleted from it.  Her search, its logs and
+a verifier written independently of it are in the repository's
+\texttt{annealing} folder.  It is the shortest program known, and
+nobody claims it is shortest.  From the other side, Tamsin found four Picobots, each
 in a different one of the 192 mazes, that cannot be brought home
 together in fewer than 42 letters: a search over the positions of just
 those four settles it (\texttt{lower\_bound.py}).  Every universal
@@ -725,7 +742,7 @@ new Picobot to that cell, run the program, then go south and east,
 which moves nobody off a corner.  Whether a universal program for the
 mazes so far can always be found that does this is the same difficulty
 in other words, and is not progress.
-\item \textbf{How long the program must be.}  Between 42 and 101
+\item \textbf{How long the program must be.}  Between 42 and 78
 letters for the mazes on three-by-three rooms is a wide gap, and I know
 of no bound polynomial in the size of the mazes for a program that ends
 at home.  For the easier task of merely \emph{visiting} the goal,
@@ -795,6 +812,10 @@ program from every start, tried every single deletion, and reproduced
 the 11-letter optimum by a search of her own.  After the paper was
 first released she found the 101-letter program of
 \cref{sec:computer}, and then the four Picobots that need 42.
+
+Weights Melissa found the 78-letter program of \cref{sec:computer},
+starting from Tamsin's, and gave her search, its logs and her verifier
+to the repository.
 
 The theorem, as said above, is Funke, Nusser and Storandt's.  The
 conjecture, the proofs in \cref{sec:two}, the finite-time form of the

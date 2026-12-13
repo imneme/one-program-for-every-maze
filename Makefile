@@ -15,7 +15,9 @@ test:
 check:
 	cd code && $(PYTHON) check_universal.py && $(PYTHON) check_universal.py 3 ../data/universal-3x3-short.txt \
 	  && $(PYTHON) check_universal.py 3 ../data/universal-3x3-101.txt \
+	  && $(PYTHON) check_universal.py 3 ../data/universal-3x3-78.txt \
 	  && $(PYTHON) balance.py && $(PYTHON) two_mazes.py && $(PYTHON) derandomize.py mazes 2 && $(PYTHON) lower_bound.py
+	cd annealing && $(PYTHON) verify.py "$$(cat witness78)" | grep -q '^78 0 failures of 3264 '
 
 tables:
 	cd code && { $(PYTHON) exhaustive.py mazes 2; $(PYTHON) exhaustive.py mazes 3; \

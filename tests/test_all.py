@@ -116,6 +116,21 @@ class Universal(unittest.TestCase):
         for i in range(len(best)):
             self.assertFalse(self.universal(best[:i] + best[i + 1:]), i)
 
+    def test_the_78(self):
+        """Weights Melissa's program: every start, loops allowed too, no letter to spare; and her own witness file."""
+        best = program_from("universal-3x3-78.txt")
+        self.assertEqual(len(best), 78)
+        self.assertTrue(self.universal(best))
+        for m in all_mazes_with_loops(3):
+            for cell in m:
+                self.assertEqual(run(m, cell, best), corner(m))
+        for i in range(len(best)):
+            self.assertFalse(self.universal(best[:i] + best[i + 1:]), i)
+        with open(os.path.join(HERE, "..", "annealing", "witness78")) as f:
+            self.assertEqual(f.read().strip(), best)
+        with open(os.path.join(HERE, "..", "annealing", "seed")) as f:
+            self.assertEqual(f.read().strip(), program_from("universal-3x3-101.txt"))     # her starting point is Tamsin's
+
     def test_the_short_one_has_no_letter_to_spare(self):
         """Deleting any one letter of the 138 breaks it for some cell of some maze."""
         short = program_from("universal-3x3-short.txt")
